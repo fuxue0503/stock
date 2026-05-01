@@ -1,0 +1,43 @@
+# AI 硬件赛道 KPI 定义 — Week 1 起步, 后续按需扩展
+# 每条 KPI 在 kpis 表里以 (ticker, fiscal_period, kpi_name) 索引
+
+kpis:
+  - name: datacenter_revenue
+    unit: USD
+    description: Datacenter / AI segment 季度收入 (NVDA Datacenter, AMD Data Center, AVGO AI semis 等)
+    extraction:
+      method: segment_table_or_management_disclosure
+      source: 10-Q segment, earnings press release
+
+  - name: datacenter_revenue_yoy
+    unit: pct
+    description: Datacenter 收入同比 (派生)
+    extraction:
+      method: derived
+      formula: (current - year_ago) / year_ago
+
+  - name: gross_margin
+    unit: pct
+    description: Non-GAAP / GAAP 毛利率 (优先非 GAAP, 备注口径)
+    extraction:
+      method: income_statement
+      source: financials_quarterly.gross_profit / financials_quarterly.revenue
+
+  - name: hbm_allocation
+    unit: pct
+    description: HBM 内存配货比例 (供应链, 通常需要爬研究所公开数据)
+    extraction:
+      method: external_research
+
+  - name: cowos_capacity
+    unit: wafers_per_month
+    description: TSMC CoWoS 封装产能 (台积电公告 / 业绩会披露)
+    extraction:
+      method: management_disclosure
+      source: TSMC monthly revenue + earnings call
+
+  - name: top4_hyperscaler_concentration
+    unit: pct
+    description: Top 4 hyperscaler (MSFT/GOOGL/META/AMZN) 收入占比
+    extraction:
+      method: management_disclosure_or_estimation

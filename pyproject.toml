@@ -1,0 +1,101 @@
+[project]
+name = "equity-research"
+version = "0.1.0"
+description = "个人美股商业分析操作系统 (US Equity Research OS)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "Personal use" }
+
+dependencies = [
+    # CLI & config
+    "typer>=0.12",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "rich>=13.7",
+
+    # HTTP & scraping
+    "httpx>=0.27",
+    "tenacity>=8.2",
+    "feedparser>=6.0",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.1",
+    "playwright>=1.42",
+
+    # Data
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "yfinance>=0.2.40",
+
+    # SEC / XBRL
+    "sec-edgar-downloader>=5.0",
+
+    # DB
+    "psycopg[binary]>=3.1",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+
+    # Vector store
+    "qdrant-client>=1.9",
+
+    # Embeddings (CPU-friendly)
+    "sentence-transformers>=2.7",
+
+    # LLM
+    "anthropic>=0.30",
+
+    # Templating
+    "jinja2>=3.1",
+
+    # Web (Dashboard)
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "python-multipart>=0.0.9",
+
+    # Scheduling
+    "apscheduler>=3.10",
+
+    # PDF / docs
+    "pymupdf>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "responses>=0.25",
+    "respx>=0.21",
+    "ruff>=0.4",
+    "mypy>=1.9",
+]
+
+[project.scripts]
+equity = "cli.equity:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "cli",
+    "ingestion",
+    "storage",
+    "retrieval",
+    "generation",
+    "dashboard",
+    "jobs",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

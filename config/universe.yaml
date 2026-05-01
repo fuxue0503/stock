@@ -1,0 +1,28 @@
+# 起步 Universe — 按 PRD §6.6 + 附录 A
+# T1: 12 家深度覆盖 (写完整 brief, 每季度更新)
+# T2: ~24 家监测覆盖 (财报后跑数据)
+
+tier_1:
+  ai_models:
+    - { ticker: MSFT,  name: Microsoft,           template: ai_platform,   sector: ai_models }
+    - { ticker: GOOGL, name: Alphabet,            template: ai_platform,   sector: ai_models }
+    - { ticker: META,  name: Meta Platforms,      template: ai_platform,   sector: ai_models }
+  ai_apps:
+    - { ticker: PLTR,  name: Palantir,            template: ai_app,        sector: ai_apps }
+    - { ticker: CRM,   name: Salesforce,          template: ai_app,        sector: ai_apps }
+    - { ticker: NOW,   name: ServiceNow,          template: ai_app,        sector: ai_apps }
+  ai_hardware:
+    - { ticker: NVDA,  name: NVIDIA,              template: ai_hardware,   sector: ai_hardware }
+    - { ticker: AVGO,  name: Broadcom,            template: ai_hardware,   sector: ai_hardware }
+    - { ticker: AMD,   name: Advanced Micro Devices, template: ai_hardware,sector: ai_hardware }
+    - { ticker: TSM,   name: Taiwan Semiconductor,template: ai_hardware,   sector: ai_hardware }
+  power:
+    - { ticker: CEG,   name: Constellation Energy,template: utility,       sector: power }
+    - { ticker: VST,   name: Vistra,              template: utility,       sector: power }
+    - { ticker: GEV,   name: GE Vernova,          template: industrial_power, sector: power }
+
+tier_2:
+  ai_models:   [AMZN, AAPL, BIDU]
+  ai_apps:     [ADBE, SNOW, DDOG, MDB, AI, APP, DUOL, ESTC]
+  ai_hardware: [ASML, MRVL, ANET, VRT, SMCI, MU, COHR, ALAB]
+  power:       [ETN, PWR, TLN, CCJ, ENPH, FSLR]

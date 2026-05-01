@@ -1,0 +1,40 @@
+# 电力公用事业 KPI 定义 (CEG/VST/TLN 类)
+
+kpis:
+  - name: capacity_factor
+    unit: pct
+    description: 实际发电量 / 理论最大发电量
+    extraction:
+      method: management_disclosure
+      source: 10-Q operating data, earnings press release
+
+  - name: avg_realized_power_price
+    unit: USD_per_MWh
+    description: 加权平均实现电价 (各市场分别披露)
+    extraction:
+      method: management_disclosure
+
+  - name: long_term_ppa_share
+    unit: pct
+    description: 已签长期 PPA 占总产能比例 (1y+ 期限)
+    extraction:
+      method: management_disclosure
+      source: investor day, sustainability report
+
+  - name: hyperscaler_exposure
+    unit: pct
+    description: Datacenter / hyperscaler 客户占总收入比例
+    extraction:
+      method: management_disclosure_or_estimation
+
+  - name: hedge_ratio
+    unit: pct
+    description: 商品价格对冲比例 (gas / power)
+    extraction:
+      method: management_disclosure
+
+  - name: nuclear_capacity_factor
+    unit: pct
+    description: 核电机组单独的容量因子 (针对 CEG/VST/TLN)
+    extraction:
+      method: management_disclosure

@@ -1,0 +1,31 @@
+# 外部观点订阅源 — PRD §8.8.1
+# Week 4 起步只订阅英文高质量源, 中文源(雪球)阶段二再加
+
+sources:
+  - name: SeekingAlpha-NVDA
+    type: aggregated
+    rss: https://seekingalpha.com/api/sa/combined/NVDA.xml
+    tickers: [NVDA]
+    lang: en
+    quality: 3
+
+  - name: SeekingAlpha-CEG
+    type: aggregated
+    rss: https://seekingalpha.com/api/sa/combined/CEG.xml
+    tickers: [CEG]
+    lang: en
+    quality: 3
+
+  - name: Stratechery
+    type: newsletter
+    rss: https://stratechery.com/feed/
+    tickers: ['*']
+    lang: en
+    quality: 5
+
+  - name: SemiAnalysis-Free
+    type: newsletter
+    rss: https://www.semianalysis.com/feed
+    tickers: ['*']
+    lang: en
+    quality: 5

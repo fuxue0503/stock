@@ -1,0 +1,78 @@
+# 起步 4 个 AI 赛道，对应 PRD §6
+# 每个赛道在 vault/sectors/ 下有一份 markdown 活文档
+
+sectors:
+  ai_models:
+    name: AI Foundation Models
+    name_zh: AI 大模型
+    vault_doc: ai_foundation_models.md
+    description: |
+      Foundation models 与 AI 平台层。上市纯玩家少 (大部分价值在 OpenAI/Anthropic/xAI)。
+      上市公司主要通过"间接敞口"参与 (MSFT-OpenAI, GOOGL-Gemini, META-Llama)。
+    key_kpis:
+      - ai_capex_ratio
+      - ai_revenue_share
+      - tokens_processed
+      - top_customer_concentration
+    core_risks:
+      - scaling_law_diminishing
+      - open_vs_closed_source
+      - regulation_eu_us_export
+
+  ai_apps:
+    name: AI Applications (Vertical / Horizontal)
+    name_zh: AI 应用
+    vault_doc: ai_applications.md
+    description: |
+      把 LLM 能力嵌入既有 SaaS 工作流的应用层。核心争议是 AI 是否真的提升 NRR/ARPU,
+      以及 LLM 上行是否会蚕食 SaaS 价值。
+    key_kpis:
+      - ai_arr
+      - net_retention_rate
+      - ai_feature_adoption
+      - arpu_growth
+      - sales_cycle_change
+    core_risks:
+      - feature_vs_killer_app
+      - platform_vs_tool
+      - llm_eats_saas_value
+
+  ai_hardware:
+    name: AI Hardware
+    name_zh: AI 硬件
+    vault_doc: ai_hardware.md
+    description: |
+      GPU/ASIC + 网络 + 内存 + 制造. NVDA/AVGO/AMD/TSM 为核心,
+      上下游 ASML(EUV)/MU(HBM)/ANET(网络)/VRT(液冷)/SMCI(集成).
+      毛利率与 hyperscaler capex 是核心争议点.
+    key_kpis:
+      - datacenter_revenue
+      - datacenter_revenue_yoy
+      - gross_margin
+      - hbm_allocation
+      - cowos_capacity
+      - top4_hyperscaler_concentration
+    core_risks:
+      - hyperscaler_capex_cycle
+      - inhouse_silicon_erosion
+      - china_export_controls
+      - inference_vs_training_mix
+
+  power:
+    name: Power for AI Datacenters
+    name_zh: AI 数据中心电力
+    vault_doc: power_for_ai.md
+    description: |
+      AI 数据中心电力需求暴增 + 美国老化电网新建周期, 电力成为新约束.
+      核电(CEG/VST/TLN), 燃气(GEV), 配电(ETN/PWR), 燃料(CCJ).
+      Hyperscaler PPA 锁定占比是关键差异化.
+    key_kpis:
+      - capacity_factor
+      - avg_realized_power_price
+      - long_term_ppa_share
+      - hyperscaler_exposure
+      - hedge_ratio
+    core_risks:
+      - electricity_demand_cagr_uncertainty
+      - nuclear_premium_sustainability
+      - regulatory_ira_ferc

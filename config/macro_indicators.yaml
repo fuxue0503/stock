@@ -1,0 +1,31 @@
+# 宏观指标定义 — PRD §8.7
+# 系统按主题分组拉取这些时间序列, 在 dashboard /macro 页呈现
+
+themes:
+  rates_and_liquidity:
+    - { id: 'FRED:DGS10',     name: '10Y Treasury Yield',           freq: D }
+    - { id: 'FRED:DFII10',    name: '10Y Real Yield (TIPS)',        freq: D }
+    - { id: 'FRED:T10Y2Y',    name: '10Y-2Y Spread',                freq: D }
+    - { id: 'FRED:WALCL',     name: 'Fed Balance Sheet',            freq: W }
+    - { id: 'FRED:RRPONTSYD', name: 'Reverse Repo',                 freq: D }
+    - { id: 'FRED:M2SL',      name: 'M2 Money Supply',              freq: M }
+    - { id: 'FRED:DFF',       name: 'Fed Funds Effective Rate',     freq: D }
+
+  inflation_and_growth:
+    - { id: 'FRED:CPIAUCSL',  name: 'CPI All Urban Consumers',      freq: M }
+    - { id: 'FRED:PCEPI',     name: 'PCE Price Index',              freq: M }
+    - { id: 'FRED:GDPC1',     name: 'Real GDP',                     freq: Q }
+    - { id: 'FRED:UNRATE',    name: 'Unemployment Rate',            freq: M }
+    - { id: 'FRED:NAPMNOI',   name: 'ISM Manufacturing New Orders', freq: M }
+    - { id: 'FRED:PAYEMS',    name: 'Nonfarm Payrolls',             freq: M }
+
+  ai_specific:
+    - { id: 'EIA:ELEC.GEN.ALL-US-99.M',  name: 'US Total Electricity Generation', freq: M }
+    - { id: 'EIA:NG.RNGWHHD.D',           name: 'Henry Hub Natural Gas',           freq: D }
+    - { id: 'EIA:ELEC.PRICE.US-ALL.M',    name: 'US Avg Electricity Price',        freq: M }
+    - { id: 'CUSTOM:hyperscaler_capex',   name: 'Hyperscaler Aggregated Capex',    freq: Q }
+    - { id: 'CUSTOM:tsmc_revenue',        name: 'TSMC Monthly Revenue',            freq: M }
+
+  geopolitics_and_policy:
+    - { id: 'CUSTOM:semi_export_controls_events', name: '半导体出口管制事件计数', freq: irregular }
+    - { id: 'FRED:DTWEXBGS',  name: 'Trade-weighted Dollar',        freq: D }
