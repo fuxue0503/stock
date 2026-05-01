@@ -138,5 +138,116 @@ def new_company_cmd(
     console.print(out)
 
 
+@app.command("compare")
+def compare_cmd(
+    tickers: str = typer.Argument(..., help="逗号分隔的 tickers, 如 NVDA,AMD,AVGO"),
+    metric: str = typer.Option(
+        "revenue,gross_margin,operating_margin,net_margin",
+        "--metric", "-m",
+        help="逗号分隔; 支持 revenue/gross_profit/operating_income/net_income/capex/free_cash_flow + gross_margin/operating_margin/net_margin",
+    ),
+    quarters: int = typer.Option(8, "--quarters", "-q"),
+) -> None:
+    """跨公司 / 跨期对比表."""
+    from generation.compare import run_compare
+
+    table = run_compare(tickers, metric, quarters)
+    console.print(table)
+
+
+@app.command("thesis")
+def thesis_cmd(
+    action: str = typer.Argument(..., help="add | add-macro | list"),
+    yaml_file: str = typer.Option("", "--from", help="add/add-macro 的 YAML 输入文件路径"),
+) -> None:
+    """thesis CRUD: equity thesis add --from path/to/thesis.yaml ; equity thesis list."""
+    from pathlib import Path
+
+    from generation.thesis_crud import add_company_thesis, add_macro_thesis, list_all
+
+    if action == "list":
+        console.print(list_all())
+        return
+    if not yaml_file:
+        console.print("[red]--from path/to/thesis.yaml is required for add[/red]")
+        raise typer.Exit(1)
+    p = Path(yaml_file)
+    if action == "add":
+        tid = add_company_thesis(p)
+        console.print(f"[green]✓ company thesis added (thesis_id={tid})[/green]")
+    elif action == "add-macro":
+        mid = add_macro_thesis(p)
+        console.print(f"[green]✓ macro thesis added (macro_thesis_id={mid})[/green]")
+    else:
+        console.print(f"[red]unknown action {action!r}; use add | add-macro | list[/red]")
+        raise typer.Exit(1)
+
+
+@app.command("dashboard")
+def dashboard_cmd(
+    host: str = typer.Option("127.0.0.1", "--host"),
+    port: int = typer.Option(8000, "--port"),
+    reload: bool = typer.Option(False, "--reload"),
+) -> None:
+    """启动 FastAPI Dashboard (本地浏览器访问 http://localhost:8000)."""
+    import uvicorn
+
+    uvicorn.run("dashboard.main:app", host=host, port=port, reload=reload)
+
+
+@app.command("macro-snapshot")
+def macro_snapshot_cmd(
+    week: str = typer.Option("", "--week", help="如 '2026-W18'; 缺省用本周"),
+) -> None:
+    """生成本周宏观快照 prompt 文件 (Claude Code 接力填充)."""
+    from generation.macro_snapshot import generate_snapshot_prompt
+
+    out = generate_snapshot_prompt(week or None)
+    console.print(out)
+
+
+@app.command("thesis-check")
+def thesis_check_cmd(
+    ticker: str = typer.Option("", "--ticker", help="公司层 thesis 检查; 留空则检查全部宏观 thesis"),
+    period: str = typer.Option("", "--period", help="如 CY2025Q3"),
+) -> None:
+    """生成 thesis 验证 prompt 文件."""
+    from generation.thesis_check import generate_check_prompt
+
+    out = generate_check_prompt(ticker or None, period or None)
+    console.print(out)
+
+
+@app.command("analyst-pull")
+def analyst_pull_cmd() -> None:
+    """从 config/analyst_sources.yaml 配置的 RSS 源拉新文章入 analyst_notes 表."""
+    from ingestion.analyst.rss_puller import pull_all_sources
+
+    pull_all_sources()
+
+
+@app.command("analyst-process")
+def analyst_process_cmd(
+    limit: int = typer.Option(20, "--limit", "-n"),
+) -> None:
+    """生成"待摘要"的 prompt 文件: 把 analyst_notes 里 summary IS NULL 的文章合并供 Claude Code 接力."""
+    from ingestion.analyst.process_queue import generate_queue_prompt
+
+    out = generate_queue_prompt(limit)
+    console.print(out)
+
+
+@app.command("consensus")
+def consensus_cmd(
+    ticker: str = typer.Option(..., "--ticker", "-t"),
+    window_days: int = typer.Option(30, "--window", "-d"),
+) -> None:
+    """生成 consensus prompt — 把指定 ticker 最近 N 天的外部观点聚合."""
+    from generation.consensus import generate_consensus_prompt
+
+    out = generate_consensus_prompt(ticker.upper(), window_days)
+    console.print(out)
+
+
 if __name__ == "__main__":
     app()

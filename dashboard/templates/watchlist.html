@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Watchlist · Equity Research{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-4 text-amber-400">Watchlist</h1>
+<p class="text-sm text-zinc-500 mb-4">{{ rows|length }} companies in DB · Tier 排序</p>
+
+<div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+<table class="w-full text-sm">
+  <thead class="bg-zinc-950 border-b border-zinc-800">
+    <tr class="text-zinc-400">
+      <th class="text-left py-2 px-3">Ticker</th>
+      <th class="text-left">Name</th>
+      <th class="text-left">Sector</th>
+      <th class="text-right">Mkt Cap</th>
+      <th class="text-left">Last Period</th>
+      <th class="text-right">Revenue ($B)</th>
+      <th class="text-right">Net Income ($B)</th>
+      <th class="text-right">Active theses</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="border-b border-zinc-900 hover:bg-zinc-800/30">
+    <td class="py-2 px-3 font-mono text-amber-300">{{ r.ticker }}</td>
+    <td>{{ r.name }}</td>
+    <td class="text-zinc-400 text-xs">{{ r.sector_custom or '—' }}</td>
+    <td class="text-right text-zinc-300">{% if r.market_cap_usd %}${{ '%.1f'|format(r.market_cap_usd|float / 1e9) }}B{% else %}—{% endif %}</td>
+    <td class="text-zinc-400">{{ r.last_period or '—' }}</td>
+    <td class="text-right">{% if r.last_revenue %}{{ '%.2f'|format(r.last_revenue|float / 1e9) }}{% else %}—{% endif %}</td>
+    <td class="text-right">{% if r.last_ni %}{{ '%.2f'|format(r.last_ni|float / 1e9) }}{% else %}—{% endif %}</td>
+    <td class="text-right">{% if r.active_theses %}<span class="text-amber-300">{{ r.active_theses }}</span>{% else %}<span class="text-zinc-600">0</span>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="text-center text-zinc-500 py-6">_no companies — run `equity ingest --ticker XX`_</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% endblock %}

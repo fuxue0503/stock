@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Macro · Equity Research{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-4 text-amber-400">Macro Dashboard</h1>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+{% for theme in themes %}
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300 capitalize">{{ theme.name.replace('_', ' ') }}</h2>
+    <table class="w-full text-sm">
+      <thead><tr class="text-zinc-400 border-b border-zinc-800">
+        <th class="text-left py-1">Series</th>
+        <th class="text-right">Latest</th>
+        <th class="text-right">Δ vs prior</th>
+        <th class="text-right">As of</th>
+      </tr></thead>
+      <tbody>
+      {% for r in theme.rows %}
+      <tr class="border-b border-zinc-900">
+        <td class="py-1">
+          <div class="text-zinc-200">{{ r.name }}</div>
+          <div class="text-xs text-zinc-600 font-mono">{{ r.id }}</div>
+        </td>
+        <td class="text-right text-amber-200">
+          {% if r.latest is not none %}{{ '%.3f'|format(r.latest|float) }}{% else %}—{% endif %}
+        </td>
+        <td class="text-right text-xs">
+          {% if r.latest is not none and r.prior is not none %}
+            {% set diff = (r.latest|float) - (r.prior|float) %}
+            {% if diff > 0 %}<span class="text-green-400">+{{ '%.3f'|format(diff) }}</span>
+            {% elif diff < 0 %}<span class="text-red-400">{{ '%.3f'|format(diff) }}</span>
+            {% else %}<span class="text-zinc-500">0</span>{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td class="text-right text-zinc-500">{{ r.latest_date or '—' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endfor %}
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">Active Macro Theses</h2>
+    {% if macro_theses %}
+    <ul class="space-y-2 text-sm">
+      {% for t in macro_theses %}
+      <li class="border-l-2 border-amber-500 pl-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-amber-300">#{{ t.id }}</span>
+          <span class="font-semibold">{{ t.title }}</span>
+          <span class="text-xs px-2 py-0.5 rounded
+            {% if t.current_status == 'active' %}bg-green-900 text-green-300
+            {% elif t.current_status == 'failed' %}bg-red-900 text-red-300
+            {% else %}bg-zinc-800 text-zinc-400{% endif %}">{{ t.current_status }}</span>
+        </div>
+        <div class="text-xs text-zinc-500 mt-1">
+          sectors: {{ t.related_sectors or [] }} ·
+          last review: {{ t.last_review_date or '—' }}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-zinc-500 text-sm">_no macro theses yet — run `equity thesis add-macro --from vault/theses/macro/...yaml`_</p>
+    {% endif %}
+  </div>
+
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">Recent Macro Snapshots</h2>
+    {% if snapshots %}
+    <ul class="text-sm space-y-1">
+      {% for s in snapshots %}
+      <li><span class="font-mono text-zinc-300">{{ s }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-zinc-500 text-sm">_no snapshots — run `equity macro-snapshot`_</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

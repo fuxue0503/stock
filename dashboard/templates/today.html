@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Today · Equity Research{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-6 text-amber-400">Today · {{ today }}</h1>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">最近 14 天 filings (10-K / 10-Q / 8-K)</h2>
+    {% if recent_filings %}
+    <table class="w-full text-sm">
+      <thead><tr class="text-zinc-400 border-b border-zinc-800">
+        <th class="text-left py-1">Date</th>
+        <th class="text-left">Ticker</th>
+        <th class="text-left">Form</th>
+        <th class="text-left">Period</th>
+      </tr></thead>
+      <tbody>
+        {% for f in recent_filings %}
+        <tr class="border-b border-zinc-900">
+          <td class="py-1 text-zinc-400">{{ f.filing_date }}</td>
+          <td class="text-amber-300 font-mono">{{ f.ticker }}</td>
+          <td>{{ f.form_type }}</td>
+          <td class="text-zinc-500">{{ f.period_of_report or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="text-zinc-500">_no recent filings — run `equity ingest --ticker XX`_</p>{% endif %}
+  </div>
+
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">未来 14 天 events</h2>
+    {% if upcoming %}
+    <ul class="text-sm space-y-1">
+      {% for e in upcoming %}
+      <li>
+        <span class="text-zinc-400">{{ e.event_date }}</span> ·
+        <span class="text-amber-300 font-mono">{{ e.ticker or '*' }}</span> ·
+        <span class="text-zinc-300">{{ e.event_type }}</span> —
+        {{ e.description or '' }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="text-zinc-500">_no events scheduled. PRD §8.6 events 表暂未填充, Week 4 后 post_earnings_pipeline 会写入_</p>{% endif %}
+  </div>
+
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">最近 thesis verdicts</h2>
+    {% if recent_reviews %}
+    <table class="w-full text-sm">
+      <thead><tr class="text-zinc-400 border-b border-zinc-800">
+        <th class="text-left py-1">Date</th>
+        <th class="text-left">Ticker</th>
+        <th class="text-left">Period</th>
+        <th class="text-left">Verdict</th>
+      </tr></thead>
+      <tbody>
+        {% for r in recent_reviews %}
+        <tr class="border-b border-zinc-900">
+          <td class="py-1 text-zinc-400">{{ r.review_date }}</td>
+          <td class="text-amber-300 font-mono">{{ r.ticker }}</td>
+          <td>{{ r.fiscal_period }}</td>
+          <td>
+            {% if r.verdict == 'validated' %}<span class="text-green-400">✓ {{ r.verdict }}</span>
+            {% elif r.verdict == 'failed' %}<span class="text-red-400">✗ {{ r.verdict }}</span>
+            {% else %}<span class="text-yellow-400">{{ r.verdict }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="text-zinc-500">_尚无验证记录。Week 4 thesis-check pipeline 上线后此处会自动出现_</p>{% endif %}
+  </div>
+
+  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <h2 class="font-semibold mb-3 text-amber-300">关键宏观快照</h2>
+    {% if macro_top %}
+    <table class="w-full text-sm">
+      <thead><tr class="text-zinc-400 border-b border-zinc-800">
+        <th class="text-left py-1">Series</th>
+        <th class="text-right">Latest</th>
+        <th class="text-right">As of</th>
+      </tr></thead>
+      <tbody>
+        {% for m in macro_top %}
+        <tr class="border-b border-zinc-900">
+          <td class="py-1 font-mono text-xs">{{ m.series_id }}</td>
+          <td class="text-right text-amber-200">{{ '%.2f'|format(m.latest|float) if m.latest else '—' }}</td>
+          <td class="text-right text-zinc-500">{{ m.latest_date or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="text-zinc-500">_run `equity macro-pull-all`_</p>{% endif %}
+  </div>
+</section>
+
+{% endblock %}

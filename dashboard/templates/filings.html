@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Filings · RAG{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-2 text-amber-400">Filings · RAG search</h1>
+<p class="text-sm text-zinc-500 mb-6">检索 SEC 10-K / 10-Q. 结果会同时保存为 prompt 文件供 Claude Code 接力分析.</p>
+
+<form method="post" action="/filings/search" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6 flex flex-wrap gap-3 items-end">
+  <label class="flex flex-col flex-1 min-w-[280px]">
+    <span class="text-xs text-zinc-400 mb-1">Query</span>
+    <input type="text" name="query" required value="{{ query }}"
+           placeholder="NVDA Blackwell production ramp progress"
+           class="bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-zinc-100 focus:border-amber-400 focus:outline-none">
+  </label>
+  <label class="flex flex-col">
+    <span class="text-xs text-zinc-400 mb-1">Ticker filter (空 = 全部)</span>
+    <select name="ticker" class="bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-zinc-100">
+      <option value="" {% if not selected_ticker %}selected{% endif %}>(any)</option>
+      {% for t in tickers %}<option value="{{ t }}" {% if t == selected_ticker %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="flex flex-col">
+    <span class="text-xs text-zinc-400 mb-1">Top K</span>
+    <input type="number" name="top_k" value="8" min="1" max="20"
+           class="bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-zinc-100 w-20">
+  </label>
+  <button type="submit" class="bg-amber-500 text-zinc-900 font-semibold rounded px-4 py-2 hover:bg-amber-400">Search</button>
+</form>
+
+{% if hits is not none %}
+<div class="bg-zinc-900 border border-amber-700 rounded-lg p-4 mb-6">
+  <div class="flex justify-between items-start mb-3">
+    <h2 class="font-semibold text-amber-300">{{ hits|length }} hits for: <span class="font-mono">{{ query }}</span></h2>
+    {% if prompt_file %}
+    <div class="text-xs text-zinc-400">
+      💡 prompt 文件: <code class="bg-zinc-950 px-1 rounded">@{{ prompt_file }}</code>
+      <br>在 Claude Code 里说: <span class="text-amber-300">Process @{{ prompt_file }}</span>
+    </div>
+    {% endif %}
+  </div>
+  {% if hits %}
+  <div class="space-y-4">
+    {% for h in hits %}
+    <div class="border-l-2 border-amber-500 pl-3">
+      <div class="text-xs text-zinc-400 mb-1">
+        [{{ loop.index }}]
+        <span class="text-amber-300 font-mono">{{ h.metadata.ticker }}</span> ·
+        {{ h.metadata.source_type }} · {{ h.metadata.date }} · {{ h.metadata.section }} ·
+        score={{ '%.3f'|format(h.score) }} ·
+        <a href="{{ h.metadata.url }}" target="_blank" class="text-blue-400 hover:underline">EDGAR ↗</a>
+      </div>
+      <p class="text-sm text-zinc-300 leading-relaxed line-clamp-6 whitespace-pre-wrap">{{ h.text[:600] }}{% if h.text|length > 600 %}...{% endif %}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-zinc-500">_no hits — try different keywords or run `equity index --ticker X` to add filings_</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+  <h2 class="font-semibold mb-3 text-amber-300">最近入库 filings (top 30)</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-zinc-400 border-b border-zinc-800">
+      <th class="text-left py-1">Date</th>
+      <th class="text-left">Ticker</th>
+      <th class="text-left">Form</th>
+      <th class="text-center">Indexed?</th>
+      <th class="text-left">URL</th>
+    </tr></thead>
+    <tbody>
+      {% for f in recent_filings %}
+      <tr class="border-b border-zinc-900">
+        <td class="py-1 text-zinc-400">{{ f.filing_date }}</td>
+        <td class="text-amber-300 font-mono">{{ f.ticker }}</td>
+        <td>{{ f.form_type }}</td>
+        <td class="text-center">{% if f.indexed_in_vector %}<span class="text-green-400">✓</span>{% else %}<span class="text-zinc-600">—</span>{% endif %}</td>
+        <td class="text-xs text-zinc-500"><a href="{{ f.url }}" target="_blank" class="text-blue-400 hover:underline">{{ f.url.split('/')[-1] }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

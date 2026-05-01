@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Theses · Equity Research{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-4 text-amber-400">Theses tracker</h1>
+
+<section class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="font-semibold mb-3 text-amber-300">Company-level ({{ company_theses|length }})</h2>
+  {% if company_theses %}
+  <div class="space-y-3">
+    {% for t in company_theses %}
+    <div class="border-l-2 border-amber-500 pl-3">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="font-mono text-zinc-500">#{{ t.thesis_id }}</span>
+        <span class="font-mono text-amber-300">{{ t.ticker }}</span>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if t.thesis_type == 'bull' %}bg-green-900 text-green-300
+          {% elif t.thesis_type == 'bear' %}bg-red-900 text-red-300
+          {% else %}bg-zinc-800 text-zinc-300{% endif %}">{{ t.thesis_type }}</span>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if t.current_status == 'active' %}bg-green-900 text-green-300
+          {% else %}bg-zinc-800 text-zinc-400{% endif %}">{{ t.current_status }}</span>
+        <span class="text-zinc-500 text-xs">· written {{ t.written_date }} · last review {{ t.last_review_date or 'never' }}</span>
+      </div>
+      <p class="text-sm text-zinc-300 mt-1 line-clamp-3">{{ t.thesis_text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="text-zinc-500 text-sm">_no company theses_</p>{% endif %}
+</section>
+
+<section class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="font-semibold mb-3 text-amber-300">Macro-level ({{ macro_theses|length }})</h2>
+  {% if macro_theses %}
+  <div class="space-y-3">
+    {% for t in macro_theses %}
+    <div class="border-l-2 border-amber-500 pl-3">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="font-mono text-zinc-500">#{{ t.id }}</span>
+        <span class="font-semibold text-amber-300">{{ t.title }}</span>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if t.current_status == 'active' %}bg-green-900 text-green-300
+          {% else %}bg-zinc-800 text-zinc-400{% endif %}">{{ t.current_status }}</span>
+      </div>
+      <p class="text-sm text-zinc-300 mt-1 line-clamp-3">{{ t.thesis_text }}</p>
+      <div class="text-xs text-zinc-500 mt-1">
+        sectors: {{ t.related_sectors or [] }} · series: {{ t.related_series or [] }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="text-zinc-500 text-sm">_no macro theses_</p>{% endif %}
+</section>
+
+<section class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+  <h2 class="font-semibold mb-3 text-amber-300">Recent verdicts</h2>
+  {% if reviews %}
+  <table class="w-full text-sm">
+    <thead><tr class="text-zinc-400 border-b border-zinc-800">
+      <th class="text-left py-1">Date</th>
+      <th class="text-left">Ticker · Thesis</th>
+      <th class="text-left">Period</th>
+      <th class="text-left">Verdict</th>
+      <th class="text-left">Evidence</th>
+    </tr></thead>
+    <tbody>
+      {% for r in reviews %}
+      <tr class="border-b border-zinc-900">
+        <td class="py-1 text-zinc-400">{{ r.review_date }}</td>
+        <td><span class="font-mono text-amber-300">{{ r.ticker }}</span> #{{ r.thesis_id }}</td>
+        <td>{{ r.fiscal_period }}</td>
+        <td>
+          {% if r.verdict == 'validated' %}<span class="text-green-400">✓ {{ r.verdict }}</span>
+          {% elif r.verdict == 'failed' %}<span class="text-red-400">✗ {{ r.verdict }}</span>
+          {% else %}<span class="text-yellow-400">{{ r.verdict }}</span>{% endif %}
+        </td>
+        <td class="text-xs text-zinc-400 line-clamp-2">{{ r.evidence }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="text-zinc-500 text-sm">_no verdicts yet — run `equity thesis-check` then process the prompt_</p>{% endif %}
+</section>
+
+{% endblock %}
