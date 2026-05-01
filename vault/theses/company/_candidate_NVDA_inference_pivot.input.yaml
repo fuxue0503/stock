@@ -1,0 +1,18 @@
+ticker: NVDA
+type: neutral
+written_date: 2026-05-01
+thesis_text: |
+  NVDA 在训练市场的 GPU 垄断不会被替代, 但工作负载结构正在从训练向推理 + agents
+  转移 (Stratechery 2026-W18 评 Amazon 财报: AWS Trainium 在推理场景商业可见度上升).
+  推理硬件市场更碎片化 — ASIC (AVGO/MRVL 给 hyperscaler 设计的)、ARM CPU、内部
+  自研 silicon 都更友好. NVDA 在推理侧的 moat 弱于训练侧, 但 H200/B200 的总拥有
+  成本优势 + CUDA 生态在推理框架 (TensorRT-LLM / Triton) 的领先, 让份额下降会是
+  渐进的多季度过程而非断崖. 估值锚定应该考虑这种"训练垄断 + 推理竞争"的二元结构.
+success_criteria: |
+  - 训练侧份额维持 80%+
+  - NVDA 自己披露的推理收入占 datacenter 收入比例 ≥ 30%
+  - TensorRT-LLM / Triton 在公开 benchmark / adoption 数据维持领先
+failure_criteria: |
+  - 任一 hyperscaler 公开宣布推理工作负载 ≥ 50% 转向自研芯片
+  - 推理 ASIC 性价比测评显著超过 NVDA (e.g. AWS Trainium 比 H200 便宜 50%+ 且性能等效)
+  - NVDA 不再单独披露推理 vs 训练 split (信息隐藏 = 不利消息)

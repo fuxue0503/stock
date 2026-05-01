@@ -1,0 +1,23 @@
+# 候选 thesis - NVDA capex durability (bull)
+# 人工审阅后用 `equity thesis add --from this-file` 入库
+
+ticker: NVDA
+type: bull
+written_date: 2026-05-01
+thesis_text: |
+  NVDA 在 AI 训练侧的 GPU 垄断能在未来 8 个季度维持, 核心支撑是 CUDA 生态锁定 +
+  Blackwell 周期硬件领先 + 软件栈深度. FY2026 数据中心收入 $193.7B (+68% YoY)
+  + Networking $31B (+142%) 印证规模; FY2026 Top 1 客户占比 22% 是结构性变化.
+  即使 hyperscaler 自研芯片 (Trainium/MTIA/TPU) 侵蚀 5-10% 份额, 绝对收入仍能
+  保持高速增长. 毛利率 FY2025 75% → FY2026 71.1% (-3.9pp 含 H20 charge)
+  应能稳在 70%+ 区间.
+success_criteria: |
+  - 数据中心收入 YoY 连续 4 季度 ≥ 50%
+  - 数据中心毛利率维持 ≥ 70%
+  - Top 4 hyperscaler 收入占比维持 40-60% 但无单一客户 ≥ 30%
+  - Blackwell 产品占比每季度上升, FY2027 Rubin 按计划放量
+failure_criteria: |
+  - 数据中心收入 YoY 跌破 30% 且 deceleration 趋势确认
+  - 毛利率单季度下降 > 5pp 且非一次性原因
+  - 任一 hyperscaler 公开宣布大幅削减 NVDA 采购
+  - 中国制裁扩大到 H200 / Blackwell 系列

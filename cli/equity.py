@@ -237,6 +237,28 @@ def analyst_process_cmd(
     console.print(out)
 
 
+@app.command("apply")
+def apply_cmd(
+    kind: str = typer.Argument(..., help="thesis-review | analyst-updates"),
+    file: str = typer.Option(..., "--file", "-f", help="处理过的 markdown 文件 (含 yaml 块)"),
+) -> None:
+    """把 Claude Code 处理过的 prompt 文件里的 YAML 块写回 DB."""
+    from pathlib import Path
+    from generation.apply_handlers import apply_analyst_updates, apply_thesis_review
+
+    p = Path(file)
+    if not p.exists():
+        console.print(f"[red]file not found: {p}[/red]")
+        raise typer.Exit(1)
+    if kind == "thesis-review":
+        apply_thesis_review(p)
+    elif kind == "analyst-updates":
+        apply_analyst_updates(p)
+    else:
+        console.print(f"[red]unknown kind {kind!r}; use thesis-review | analyst-updates[/red]")
+        raise typer.Exit(1)
+
+
 @app.command("consensus")
 def consensus_cmd(
     ticker: str = typer.Option(..., "--ticker", "-t"),

@@ -1,0 +1,17 @@
+ticker: NVDA
+type: bear
+written_date: 2026-05-01
+thesis_text: |
+  FY2026 单一客户占比从 12% (FY25) 跳到 22% — 18 个月内的结构性变化, 信号 NVDA 收入
+  集中度进入新阶段. Q3 FY26 4 家直接客户均 > 10% (22/15/13/11) 合计 ≥ 61% 表明
+  整个收入端被 Top 4 hyperscaler 主导. 任一家削减 capex / 切换到自研芯片即对 revenue
+  产生 ≥ 5pp 直接拖累. NVDA brief §4 / §8 都已识别此风险, 但市场 (consensus 6 篇 RSS
+  无任何提及) 似乎尚未充分定价.
+success_criteria: |
+  - Top 1 客户占比每季度上升 (持续到 25%+)
+  - Top 4 合计 ≥ 65%
+  - hyperscaler 公开 capex guide 任一家下调 > 10% 同时单一客户披露占比 ≥ 25%
+failure_criteria: |
+  - Top 1 客户占比稳定或回落到 18% 以下
+  - 客户分散度回升 (Top 4 合计 < 50%)
+  - 自研芯片 substitution 进度低于市场预期 (e.g. AWS Trainium 推理份额停滞)
