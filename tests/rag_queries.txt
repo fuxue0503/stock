@@ -1,0 +1,18 @@
+# 10 个 RAG smoke test queries — PRD §11.1 Week 1 完成标准之一
+# 用法: 跑完 index 后 for q in cat tests/rag_queries.txt; do equity ask "$q"; done
+
+# NVDA 财务/产品
+NVDA datacenter revenue growth in the most recent quarter
+What did NVDA say about Blackwell production ramp
+NVDA gross margin trend and management commentary
+NVDA exposure to China and impact of export controls
+
+# CEG 业务
+CEG nuclear capacity factor and recent performance
+CEG hyperscaler datacenter PPA agreements signed
+CEG revenue mix between regulated and competitive markets
+CEG capital allocation priorities and dividend policy
+
+# 跨主题
+risks related to hyperscaler capex deceleration
+how is each company positioning around inference vs training workloads

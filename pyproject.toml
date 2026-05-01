@@ -37,7 +37,7 @@ dependencies = [
     "alembic>=1.13",
 
     # Vector store
-    "qdrant-client>=1.9",
+    "qdrant-client>=1.9,<1.13",
 
     # Embeddings (CPU-friendly)
     "sentence-transformers>=2.7",
