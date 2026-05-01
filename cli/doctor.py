@@ -29,7 +29,6 @@ def run_doctor() -> None:
     table.add_column("Detail")
 
     keys = [
-        ("ANTHROPIC_API_KEY", s.anthropic_api_key, True),
         ("FRED_API_KEY", s.fred_api_key, True),
         ("EIA_API_KEY", s.eia_api_key, True),
         ("SEC_USER_AGENT", s.sec_user_agent, True),

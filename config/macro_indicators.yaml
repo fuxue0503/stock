@@ -16,7 +16,7 @@ themes:
     - { id: 'FRED:PCEPI',     name: 'PCE Price Index',              freq: M }
     - { id: 'FRED:GDPC1',     name: 'Real GDP',                     freq: Q }
     - { id: 'FRED:UNRATE',    name: 'Unemployment Rate',            freq: M }
-    - { id: 'FRED:NAPMNOI',   name: 'ISM Manufacturing New Orders', freq: M }
+    # FRED:NAPMNOI 已被 FRED 弃用 (ISM 不再授权), 暂注释; 后续可改用 ISM 直接源
     - { id: 'FRED:PAYEMS',    name: 'Nonfarm Payrolls',             freq: M }
 
   ai_specific:

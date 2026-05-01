@@ -42,9 +42,6 @@ dependencies = [
     # Embeddings (CPU-friendly)
     "sentence-transformers>=2.7",
 
-    # LLM
-    "anthropic>=0.30",
-
     # Templating
     "jinja2>=3.1",
 

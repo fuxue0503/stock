@@ -1,0 +1,101 @@
+---
+ticker: {{ ticker }}
+name: {{ name }}
+template: utility
+coverage_initiated: {{ today }}
+tier: {{ tier }}
+sub_sector: {{ sub_sector }}
+---
+
+# {{ name }} ({{ ticker }})
+
+> Coverage initiated: {{ today }} · Tier: {{ tier }} · Sub-sector: {{ sub_sector }}
+>
+> 产出说明：sections 1-4、6、9、11 由 CLI + Claude Code 自动生成；sections 5、7、8、10 标 `[USER]` 必须本人填写。
+
+---
+
+## 1. Business at a Glance
+
+{{ business_overview | default('[CC] 待生成 — 装机规模 / 燃料结构 (核 / 燃气 / 可再生) / 服务区域 / 商业模式 (受监管 vs 竞争性 generation)') }}
+
+---
+
+## 2. Generation Mix & Capacity
+
+{% if generation_mix_table %}
+{{ generation_mix_table }}
+{% else %}
+[CC] 待生成 — 各燃料类型装机 (MW) + 占比 + 容量因子, 突出核电 vs 燃气
+{% endif %}
+
+---
+
+## 3. Datacenter / Hyperscaler Exposure
+
+{{ datacenter_exposure | default('[CC] 待生成 — 已签 PPA 列表 (对方 / 容量 / 期限 / 价格 if disclosed) + datacenter load 增量预期') }}
+
+---
+
+## 4. Power Price & Hedge Position
+
+{{ price_hedge_block | default('[CC] 待生成 — 各市场 (PJM/NYISO/ERCOT) 实现电价 + 对冲比例 + 商品价格敏感度') }}
+
+---
+
+## 5. Competitive Moat
+
+> [USER] 由你来写 — 核电不可复制性 / 长期 PPA 锁定 / 监管壁垒等
+
+---
+
+## 6. Capital Allocation (10Y)
+
+{{ capital_allocation_table | default('[CC] capex / 维护 capex / 新建 capex / dividend / buyback 历史') }}
+
+---
+
+## 7. Regulatory & Policy
+
+> [USER] 关键监管议题 (FERC capacity market 改革 / IRA 核电 PTC / state-level 政策)
+
+---
+
+## 8. Key Risks
+
+> [USER] 列出核心风险
+
+候选:
+- 商品价格 (gas / power) 大幅波动
+- 监管干预 (利润率压缩)
+- 核电安全事件 / 计划外停机
+- Datacenter 需求增速不及预期
+- 利率上行 (估值压缩)
+
+---
+
+## 9. Valuation
+
+{{ valuation_block | default('[CC] EV/EBITDA peer comps + 历史 percentile + DCF (基于已签 PPA 的现金流可见度)') }}
+
+---
+
+## 10. Initial Thesis
+
+> [USER] 写下核心论点
+
+---
+
+## 11. External Consensus Snapshot
+
+{{ consensus_snapshot | default('_M8 启用后自动填充_') }}
+
+---
+
+## 附录 A：原始数据表
+
+{% if financial_summary %}
+{{ financial_summary }}
+{% else %}
+_来自 financials_quarterly 表_
+{% endif %}

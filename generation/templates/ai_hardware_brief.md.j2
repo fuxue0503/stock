@@ -1,0 +1,150 @@
+---
+ticker: {{ ticker }}
+name: {{ name }}
+template: ai_hardware
+coverage_initiated: {{ today }}
+tier: {{ tier }}
+sub_sector: {{ sub_sector }}
+---
+
+# {{ name }} ({{ ticker }})
+
+> Coverage initiated: {{ today }} · Tier: {{ tier }} · Sub-sector: {{ sub_sector }}
+>
+> 产出说明：sections 1-4、6、7、9、11 的初稿由 CLI 数据 + Claude Code 生成；sections 5、8、10 标 `[USER]` 必须本人填写（PRD §1.2 机器写事实，人写判断）。
+
+---
+
+## 1. Business at a Glance
+
+{{ business_overview | default('[CC] 待 Claude Code 基于 10-K Item 1 生成 (300-500 字简洁概述: 主业 / 终端市场 / 商业模式 / 客户结构)') }}
+
+---
+
+## 2. Revenue Breakdown
+
+### By segment
+
+{% if segments_table %}
+{{ segments_table }}
+{% else %}
+[CC] 待 Claude Code 从 10-Q segment table 生成 (Datacenter / Gaming / Auto / Pro Vis 最近 8 季度收入与同比)
+{% endif %}
+
+### By geography
+
+{{ geo_breakdown | default('[CC] 待 Claude Code 生成 (US / China / RoW 占比 + 出口管制敞口)') }}
+
+### By customer type
+
+{{ customer_breakdown | default('[CC] 待 Claude Code 生成 (Hyperscaler / Enterprise / Consumer)') }}
+
+---
+
+## 3. Datacenter Segment Deep-dive
+
+{% if dc_table %}
+{{ dc_table }}
+{% else %}
+[CC] 待 Claude Code 生成: 季度 DC 收入 + 同比/环比、Top 4 hyperscaler 占比、产品组合 (Hopper / Blackwell / Networking / Software)、毛利率分解
+{% endif %}
+
+---
+
+## 4. Supply Chain Position
+
+- **上游 (TSMC / HBM / CoWoS 依赖)**: {{ upstream_dep | default('[CC] 待生成') }}
+- **下游 (hyperscaler 议价)**: {{ downstream_dep | default('[CC] 待生成') }}
+- **替代风险 (TPU / MI / Trainium 等)**: {{ substitution_risk | default('[CC] 待生成') }}
+
+---
+
+## 5. Competitive Moat
+
+> [USER] 由你来写 — CUDA 生态 / scale / IP / 软硬一体的判断, 不能由 LLM 替代 (PRD §1.2)
+
+---
+
+## 6. Capital Allocation (10Y)
+
+{% if capital_allocation_table %}
+{{ capital_allocation_table }}
+{% else %}
+[CC] 待 Claude Code 生成 — capex / R&D / buyback / M&A / dividend 历史趋势, 关注转折点
+{% endif %}
+
+---
+
+## 7. Management & Incentives
+
+{{ management_summary | default('[CC] 待 Claude Code 基于 DEF 14A 生成 — 高管薪酬结构, 业绩挂钩指标, 持股比例') }}
+
+---
+
+## 8. Key Risks
+
+> [USER] 列出 5-7 条核心风险, 每条配 "what would change my mind" 触发条件
+
+候选清单 (供参考):
+- Hyperscaler capex 周期
+- 制裁 / 出口管制
+- 自研芯片侵蚀 (TPU / MI / Trainium)
+- 估值压缩风险
+- HBM / CoWoS 供应瓶颈
+- Inventory cycle / DSO 异常
+
+---
+
+## 9. Valuation
+
+{% if valuation_block %}
+{{ valuation_block }}
+{% else %}
+[CC] 待生成 — DCF 锚 / Peer comps (EV/Revenue, EV/EBITDA, P/FCF) / 历史 percentile / 与上一轮硬件周期类比
+{% endif %}
+
+---
+
+## 10. Initial Thesis
+
+> [USER] 写下你启动覆盖时的核心论点 (bull/bear/neutral 各一条均可), 之后会同步进入 `theses` 表自动追踪
+
+```yaml
+# 示例格式 (写完后 `equity thesis add NVDA --from-brief` 入库):
+#
+# - type: bull
+#   thesis_text: |
+#     ...
+#   success_criteria: |
+#     ...
+#   failure_criteria: |
+#     ...
+```
+
+---
+
+## 11. External Consensus Snapshot (最近 30 天)
+
+{% if consensus_snapshot %}
+{{ consensus_snapshot }}
+{% else %}
+_M8 模块 Week 4 启用后此处自动从 `analyst_notes` 拉取并聚合_
+{% endif %}
+
+---
+
+## 附录 A：原始数据表
+
+### A.1 财务摘要 (最近 8 季度)
+
+{% if financial_summary %}
+{{ financial_summary }}
+{% else %}
+_来自 financials_quarterly 表 (EDGAR XBRL)_
+{% endif %}
+
+### A.2 引用来源
+
+{% for src in sources | default([]) %}
+- {{ src }}
+{% endfor %}

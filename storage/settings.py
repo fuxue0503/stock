@@ -17,7 +17,6 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
     fred_api_key: str = Field(default="", alias="FRED_API_KEY")
     eia_api_key: str = Field(default="", alias="EIA_API_KEY")
     fmp_api_key: str = Field(default="", alias="FMP_API_KEY")
@@ -28,13 +27,6 @@ class Settings(BaseSettings):
     polygon_api_key: str = Field(default="", alias="POLYGON_API_KEY")
 
     sec_user_agent: str = Field(default="", alias="SEC_USER_AGENT")
-
-    claude_model_generation: str = Field(
-        default="claude-sonnet-4-6", alias="CLAUDE_MODEL_GENERATION"
-    )
-    claude_model_extraction: str = Field(
-        default="claude-haiku-4-5", alias="CLAUDE_MODEL_EXTRACTION"
-    )
 
     postgres_host: str = Field(default="localhost", alias="POSTGRES_HOST")
     postgres_port: int = Field(default=5432, alias="POSTGRES_PORT")
