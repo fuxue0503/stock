@@ -237,6 +237,21 @@ def analyst_process_cmd(
     console.print(out)
 
 
+@app.command("news-pull")
+def news_pull_cmd(
+    ticker: str = typer.Option("", "--ticker", "-t", help="单个 ticker; 留空则拉所有 companies"),
+    limit: int = typer.Option(15, "--limit", "-n"),
+) -> None:
+    """从 yfinance 拉新闻 → news 表 (按 url 去重)."""
+    from ingestion.news.yfinance_news import pull_all_companies, pull_for_ticker
+
+    if ticker:
+        n = pull_for_ticker(ticker.upper(), limit=limit)
+        console.print(f"[green]✓ {ticker}: {n} new news rows[/green]")
+    else:
+        pull_all_companies()
+
+
 @app.command("apply")
 def apply_cmd(
     kind: str = typer.Argument(..., help="thesis-review | analyst-updates"),

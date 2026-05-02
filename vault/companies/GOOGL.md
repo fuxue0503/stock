@@ -91,6 +91,27 @@ GOOGL Q2/Q3 capex 在 EDGAR XBRL 没 framed Q-level 数据（10-Q 通常 YTD 累
 > 5. **EU AI Act + 各州 AI 法律**[#1.2]
 > 6. **TPU 对外销售商业模式不成熟** — 营运、支持、客户管理都是新能力
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **唯一三位一体**（Gemini + TPU + GCP）— hyperscaler 中垂直整合最深
+2. **TPU 2027 外卖**变 substitution 为新收入流
+3. **YouTube + Search 流量护城河** + DeepMind 研究领先
+4. **GCP +30% YoY** 增速良好（虽逊于 Azure）
+
+### 🐻 Bear
+1. **DOJ 反垄断 2025 已判 Search "unlawful monopoly"** — 分拆压力是头号风险
+2. **AI Overviews 取代点击** → Search 广告 RPM 长期承压
+3. **Capex/Revenue ~32%** — 历史最高，FCF 压力大
+4. **GCP vs Azure 增速差** — 份额相对承压
+5. **EU AI Act + 反垄断罚款**
+
+### 关键决胜信号
+- ✅ Bull：DOJ 和解避免分拆 + TPU 公布 ≥ 5 家外部客户
+- ✅ Bear：DOJ remedy 强制拆分 + AI Overviews 触发广告 RPM 跌幅 ≥ 10%
+
+---
+
 ## 9. Valuation
 
 - 市值 $4.67T

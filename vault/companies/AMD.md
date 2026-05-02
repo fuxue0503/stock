@@ -88,6 +88,29 @@ AMD 是 fabless（依赖 TSMC），capex 极小（季度 $0.14-0.21B），主要
 > 5. **中国市场** — 美国出口管制覆盖 AMD MI 系列
 > 6. **Gaming segment 周期下行** — 主机周期接近尾声
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **唯一 NVDA 之外有真实部署的 AI GPU 供应商** — MI300/325/350 客户名单含 MSFT/META/Oracle
+2. **EPYC 持续抢 Intel server CPU 份额** — x86 server 市占 25%+ 持续上升
+3. **MI400 (2026) vs NVDA Rubin 同代竞争** + ROCm 软件追赶
+4. **hyperscaler "second source" 需求结构性** — 所有 hyperscaler 都需要避免 NVDA 单一供应
+5. **Lisa Su 战略最稳** — Mag 7 / 半导体 CEO 中执行力顶尖
+
+### 🐻 Bear
+1. **MI 系列累计份额 < 5% AI capex** — thesis 关键节点
+2. **TSM CoWoS 配额** — 与 NVDA / AVGO 抢同一产能
+3. **ROCm 生态与 CUDA 仍有 2-3 年代差**
+4. **Intel server CPU 复活** — 2025 财报印证 EPYC 优势可能缩小
+5. **AI 出口管制扩大覆盖 MI 系列** + 中国市场风险
+6. **forward P/E ~30x** 估值已反映乐观情景
+
+### 关键决胜信号
+- ✅ Bull：DCAI YoY ≥ 50% 维持 4 季度 + MI 系列在 hyperscaler 公开部署 ≥ 4 家
+- ✅ Bear：MI hyperscaler 取消已宣布部署 + Intel 在 server CPU 反扑致 EPYC 份额下降
+
+---
+
 ## 9. Valuation
 
 - 市值 $588B

@@ -93,6 +93,30 @@ AMZN 的 capex 既包含 AWS datacenter 也包含 retail 物流，但 2024 起�
 > 5. **Trainium 商业化进度** — 内部使用 vs 对外卖的边界
 > 6. **资本回报率被 capex 拖累**
 
+## 7.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **Capex $44.2B/Q hyperscaler 最高** — AI infra 投放最激进
+2. **AWS 仍是云市场份额第一**（~ 30%）
+3. **Anthropic 关系给前沿模型 access** + Bedrock 多模型平台
+4. **Trainium 推理工作负载份额上升** (Stratechery 2026-04 印证) — 减少 NVDA dependency
+5. **EV/Revenue 4.5x = hyperscaler 最便宜** — retail 业务拖累的估值折扣有压扁机会
+6. **物流网络** + Prime 会员 + 设备生态多元化
+
+### 🐻 Bear
+1. **AWS YoY ~18-20% < Azure 40%** — 份额相对承压
+2. **Capex $44B/Q 与 AWS 单季收入接近** — ROIC 待验
+3. **零售 op margin 持续低位** — North America segment margin 改善路径不清
+4. **Anthropic 投资 ≠ 控制** — Anthropic 已与 GOOGL/Salesforce 签约
+5. **欧盟 + 美国反垄断**多线作战
+6. **Trainium 商业化进度** — 内部用 vs 对外卖边界未清
+
+### 关键决胜信号
+- ✅ Bull：AWS YoY ≥ 22% 维持 + Trainium 推理工作负载份额 ≥ 25% + retail op margin > 6%
+- ✅ Bear：AWS 跌破 15% + 任一 hyperscaler 公开从 AWS 切到 Azure / GCP
+
+---
+
 ## 8. Valuation
 
 - 市值 $2.88T

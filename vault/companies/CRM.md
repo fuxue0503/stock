@@ -77,6 +77,28 @@ CY2025Q4: 收入 $11.2B (+12% YoY)，op income $1.87B (op margin 17%)，净利 $
 > 3. **Agentforce 商业化路径** — 按 conversation 计费的客户接受度未完全验证
 > 4. **大型并购整合** — Slack/MuleSoft/Tableau 多次并购的协同效应仍未完全 monetize
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **CRM 市场 #1**（~ 20%+ 份额）— 工作流深度 + 数据迁移成本是结构性壁垒
+2. **Agentforce 按 conversation 计费**是 SaaS 商业模式创新
+3. **估值已成熟 SaaS 区间**（P/E 21x），下行空间小
+4. **FCF margin > 30%** — 健康现金流 + 大力 buyback
+5. **Slack 是企业沟通入口**给 CRM 横向扩展机会
+
+### 🐻 Bear
+1. **YoY 8-12% = 增速进入个位数** — 已是成熟 SaaS, 没有 PLTR/NOW 那种成长溢价
+2. **MSFT Copilot for Sales + Dynamics 365** — 全栈替代风险 multi-year
+3. **AI → seats 缩减** — 客户用 AI 减员对按 seat 收费模式直接负面
+4. **Agentforce 商业化** 仍在试点阶段，per-conversation 定价接受度未充分验证
+5. **多次大型并购整合** — Slack/MuleSoft/Tableau 协同效应未完全 monetize
+
+### 关键决胜信号
+- ✅ Bull：YoY 反弹 ≥ 15% + Agentforce ARR 公开披露 ≥ $1B
+- ✅ Bear：YoY < 5% / 大客户公开转 MSFT Dynamics 365
+
+---
+
 ## 9. Valuation
 
 - 市值 $150B

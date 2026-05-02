@@ -14,6 +14,7 @@
 <nav class="flex gap-3 text-sm mb-6 border-b border-zinc-800 pb-2">
   <a href="#players" class="text-amber-300 hover:text-amber-200">Players</a>
   <a href="#compare" class="text-amber-300 hover:text-amber-200">Cross-company</a>
+  <a href="#news" class="text-amber-300 hover:text-amber-200">Sector News</a>
   <a href="#macro" class="text-amber-300 hover:text-amber-200">Linked macro</a>
   <a href="#landscape" class="text-amber-300 hover:text-amber-200">Landscape doc</a>
 </nav>
@@ -59,6 +60,27 @@
 <section id="compare" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6 overflow-x-auto">
   <h2 class="text-lg font-semibold mb-3 text-amber-300">Cross-company compare (last 4 quarters)</h2>
   {{ compare_html | safe }}
+</section>
+{% endif %}
+
+{% if news %}
+<section id="news" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <div class="flex items-baseline gap-2 mb-3">
+    <h2 class="text-lg font-semibold text-amber-300">Sector News</h2>
+    <span class="text-xs text-zinc-500">aggregated across {{ t1|length + t2|length }} T1+T2 tickers · {{ news|length }} most recent</span>
+  </div>
+  <ul class="space-y-2 text-sm">
+    {% for n in news %}
+    <li class="border-l-2 border-zinc-700 pl-3 hover:border-amber-500">
+      <div class="flex items-center gap-2 text-xs text-zinc-500">
+        <span>{{ n.publisher or 'unknown' }}</span>
+        {% if n.publish_time %}<span>· {{ n.publish_time.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
+        {% for t in n.related_tickers %}<a href="/companies/{{ t }}" class="px-1 bg-zinc-800 text-amber-300 rounded font-mono text-xs hover:bg-zinc-700">{{ t }}</a>{% endfor %}
+      </div>
+      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300">{{ n.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
 </section>
 {% endif %}
 

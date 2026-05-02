@@ -87,6 +87,29 @@ META 2024 年 Q4 META 削减 capex guidance 是 PRD playbook 里的"hyperscaler 
 > 5. **创始人投票控制** — Zuckerberg 任何 capex / RL 决策股东无对抗手段
 > 6. **服务器折旧延长的会计变更** — 短期推高利润, 中长期是估值清洗源（depreciation 会回升）
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **EV/Revenue 7x = hyperscaler 最低** — 估值最便宜
+2. **Llama 开源建立 developer mindshare** — 与 OpenAI/Anthropic 闭源生态形成对比
+3. **33 亿+ DAP** 推荐算法 + Reels + WhatsApp 广告化
+4. **MTIA 自研芯片**减少 NVDA 依赖
+5. **Useful life 4→5.5 年会计变更**短期推高 op income $3B/Q
+
+### 🐻 Bear
+1. **AI 训练数据版权诉讼**（Kadrey 等多案）— 2026-2027 持续审理，潜在赔偿规模未知
+2. **EU DSA preliminary findings** 2025-10 — 罚款规模未定
+3. **Reality Labs 持续亏损** $15-20B/年 — Zuckerberg 控股不可阻止
+4. **Apple ATT + iOS 政策**对广告归因长期负面
+5. **创始人投票控制**= 治理风险溢价
+6. **折旧延长是会计 trick** — 实际经济折旧不变
+
+### 关键决胜信号
+- ✅ Bull：广告 YoY 维持 ≥ 10% + Llama 4 在 enterprise 替代 GPT-4 案例 ≥ 5 家
+- ✅ Bear：版权判赔 ≥ $10B + DSA 罚款 ≥ $5B + RL 亏损扩大
+
+---
+
 ## 9. Valuation
 
 - 市值 $1.55T

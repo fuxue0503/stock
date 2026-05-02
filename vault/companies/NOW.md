@@ -81,6 +81,27 @@ NOW 的 Pro Plus / Enterprise Plus 是 AI tier （类似 Microsoft 365 Copilot �
 > 3. **Now Assist (Pro Plus) 接受度** — 高定价 AI tier 是否能广泛采用
 > 4. **政府预算政策** — NOW 在联邦市场份额高，DOGE / 预算削减影响
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **YoY 22% 维持 4 季度** — 成熟 SaaS 中**增速最快**（vs CRM 8-12%）
+2. **ITSM 市场近垄断** + workflow customization 让客户切换成本极高
+3. **Now Assist Pro Plus** 高定价 AI tier 类似 Office Copilot 模式
+4. **FedRAMP 认证 + 政府渠道**深耕
+
+### 🐻 Bear
+1. **AI 替代 ITSM ticket** — 用户自助解决会降低 seat-based 收入
+2. **MSFT Copilot for IT** 用 Teams + Azure 进入 IT workflow
+3. **P/E ~47x** 估值已 premium，需要 ≥ 18% YoY 维持才合理
+4. **DOGE / 政府预算削减**在联邦市场敞口大
+5. **Now Assist Pro Plus 接受度未充分验证**
+
+### 关键决胜信号
+- ✅ Bull：YoY 维持 ≥ 18% + Now Assist 在大客户渗透率持续披露上升
+- ✅ Bear：YoY < 15% + 联邦合同流失 + MSFT 在 IT workflow 拿走标志性客户
+
+---
+
 ## 9. Valuation
 
 - 市值 $94B

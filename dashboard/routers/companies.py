@@ -161,8 +161,24 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
     brief_path = PROJECT_ROOT / "vault" / "companies" / f"{ticker}.md"
     meta, brief_html = render_markdown_file(brief_path)
 
-    # Live yfinance: news + consensus + recommendations
-    news = fetch_news(ticker, limit=10)
+    # News: prefer DB, fallback to live yfinance if DB empty for this ticker
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT title, publisher, publish_time, url, related_tickers
+            FROM news WHERE %s = ANY(related_tickers)
+            ORDER BY publish_time DESC NULLS LAST LIMIT 12
+            """,
+            (ticker,),
+        )
+        news_db = list(cur.fetchall())
+    if news_db:
+        news = news_db
+        news_source = "db"
+    else:
+        news = fetch_news(ticker, limit=10)
+        news_source = "live"
+
     eps_consensus = fetch_consensus(ticker)
     rev_consensus = fetch_revenue_consensus(ticker)
     reco = fetch_recommendation_summary(ticker)
@@ -182,6 +198,7 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
             "brief_html": brief_html,
             "has_brief": brief_path.exists(),
             "news": news,
+            "news_source": news_source,
             "eps_consensus": eps_consensus,
             "rev_consensus": rev_consensus,
             "reco": reco,

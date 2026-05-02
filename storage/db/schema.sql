@@ -233,3 +233,19 @@ CREATE TABLE IF NOT EXISTS data_alerts (
 );
 
 CREATE INDEX IF NOT EXISTS idx_data_alerts_unresolved ON data_alerts(detected_at DESC) WHERE resolved = FALSE;
+
+-- ============ News (yfinance + RSS) ============
+CREATE TABLE IF NOT EXISTS news (
+    news_id BIGSERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher VARCHAR(100),
+    publish_time TIMESTAMPTZ,
+    url TEXT UNIQUE,
+    related_tickers TEXT[],
+    summary TEXT,
+    source VARCHAR(50) DEFAULT 'yfinance',
+    inserted_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_news_publish_time ON news(publish_time DESC);
+CREATE INDEX IF NOT EXISTS idx_news_tickers ON news USING GIN (related_tickers);

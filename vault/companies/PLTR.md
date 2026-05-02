@@ -89,6 +89,31 @@ PLTR 不像 hyperscaler 的 capex 故事 — capex 极小 (CY2025Q4 几乎为零
 > 5. **欧洲市场政治阻力** — 欧洲对 PLTR 数据 / 监控相关产品的反弹
 > 6. **股票稀释** — SBC 历史上是问题（虽然在 2025 年已显著好转）
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+> PLTR 是 SaaS / AI 应用赛道最被两极分化的标的:
+
+### 🐂 Bull
+1. **op margin 1% → 41%** in 4 quarters 是 SaaS 史上最快的运营杠杆兑现
+2. **AIP Bootcamp** 销售模式让 commercial penetration 加速，与传统 SaaS 6-12 月销售周期形成对比
+3. **政府渠道（DOD/IC）20 年深耕** — 竞争对手难以复制
+4. **Foundry 数据集成深度** = 客户切换成本极高
+5. **FCF 为正且加速** — 与 SNOW/DDOG 等仍亏损 SaaS 形成对比
+
+### 🐻 Bear
+1. **P/S ~75x、forward P/E ~245x** — 史上最贵 SaaS 之一，任何减速都会触发大幅 derate
+2. **政府合同集中度** — DOD 是单一最大客户，DOGE / 预算削减直接影响
+3. **AIP Bootcamp 可复制性** — MSFT/CRM/NOW 等也开始模仿
+4. **创始人 Karp 个性争议** — 数据 / 监控相关业务的政治反弹
+5. **欧洲市场扩张受阻**
+6. **持续股票稀释**虽减弱但 SBC 仍是 ~3-5% revenue 的 drag
+
+### 关键决胜信号
+- ✅ Bull：YoY 维持 ≥ 50% + commercial 维持 +70% + op margin 不滑下 35%
+- ✅ Bear：单季 YoY < 35% + DOD 大单丢失 + DOGE 砍商业合同
+
+---
+
 ## 9. Valuation
 
 - 市值 $345B

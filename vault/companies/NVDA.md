@@ -225,6 +225,34 @@ CY2025Q1 capex from XBRL: $1.23B; CY2024Q1: $0.37B. NVIDIA is fabless, so its ow
 
 ---
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+> NVDA 是 AI 硬件赛道最被研究的标的，多空双方在以下维度激烈博弈：
+
+### 🐂 Bull 派核心论点
+
+1. **CUDA 软件生态深 lock-in** — 19 年积累的开发者工具链 + AI 框架（TensorRT-LLM/Triton/cuDNN）让客户切换成本极高
+2. **Blackwell + Rubin (FY27) 年度产品节奏** — 维持代际领先压制竞品反扑窗口
+3. **Networking 收入 +142% YoY** — InfiniBand + NVLink Fusion 让 NVDA 在系统层（而非单芯片）继续抓住价值
+4. **数据中心 +66% YoY** 持续高增速，且 9M FY26 累计 +68%
+5. **估值 P/E ~25x** 相对成长率合理（远低于 PLTR/AMD 倍数）
+
+### 🐻 Bear 派核心论点
+
+1. **单一客户 22%（FY26）vs 12%（FY25）** — 客户集中度结构性变化，Top 4 合计 ≥ 61%，任一家 capex 减速即直接传导
+2. **Hyperscaler 自研芯片侵蚀** — GOOGL TPU 2027 外卖、AMZN Trainium 推理份额上升、META MTIA、AAPL 自研都是结构性威胁
+3. **GM 75% → 71.1%** + H20 出口管制 $4.5B charge 是结构性还是一次性 — 市场分歧
+4. **NVLink Fusion 是被动防御信号** — 主动让 hyperscaler "把自研 ASIC 嵌入 NVDA rack" 暗示 NVDA 自己也认 substitution 在加速
+5. **TAM 见顶担忧** — Hyperscaler capex 2026 已 $400B+，再翻倍需要 inference 经济性突破
+
+### 关键决胜信号
+
+- ✅ Bull 胜出：FY27 Rubin 按计划放量 + Top 客户占比稳在 25% 以下 + 数据中心 YoY 维持 ≥ 50%
+- ✅ Bear 胜出：Top 客户突破 30% + 任一 hyperscaler 公开宣布"AI capex 减速" + GM 跌破 70%
+- 🤔 mixed：份额被自研芯片缓慢蚕食 5-10%，但绝对收入仍增长（最可能情景）
+
+---
+
 ## 9. Valuation
 
 > [CC] 阶段一 MVP 没接外部估值数据，本节框架先给出，待 Week 3 `equity compare` + Week 4 sector valuation 后填充实数。

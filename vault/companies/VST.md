@@ -93,6 +93,28 @@ VST 历史以 buyback + dividend 为主，Energy Harbor 收购后 capex 上升 �
 > 5. **利率高位** — 资本结构对长期债务依赖度高
 > 6. **OBBBA 核电税收抵免**适用范围 — 退役 / 重启 vs 现役 vs 新建有不同条款
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **ERCOT 主力 IPP 地位**（~ 20% 市占）+ 德州 datacenter load 增长行业最快
+2. **Energy Harbor 收购**让核电组合从 2 GW → 6.4 GW，AI 浪潮 carbon-free 资产升值
+3. **天然气 + 核电混合**给两条路径同时受益
+4. **TXU Energy retail 70%+ 德州市占**护城河
+5. **比 CEG 估值便宜 (~ 40%)** — 隐含 hyperscaler PPA 落地后 re-rate 空间
+
+### 🐻 Bear
+1. **缺少 marquee hyperscaler PPA**（vs CEG 已签 Microsoft + Meta 共 1.5 GW）
+2. **CY2024Q3 异常 $2.6B op income** 不可重复 — 常态化盈利预期被高估
+3. **核电运营记录待证** — Energy Harbor 收购的资产历史 incident 风险
+4. **利率高位**对长期债务结构敏感
+5. **天然气价格波动 (Henry Hub +7% 单周)** 短期利好但中期成本压力
+
+### 关键决胜信号
+- ✅ Bull：12 个月内签首份 hyperscaler 10y+ PPA + 核电 capacity factor ≥ 90%
+- ✅ Bear：核电意外停机 > 1 月 + hyperscaler 转 PJM (CEG 主场) 而非 ERCOT
+
+---
+
 ## 9. Valuation
 
 - 市值 $52.6B

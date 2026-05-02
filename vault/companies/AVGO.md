@@ -81,6 +81,28 @@ AVGO 是**轻资产 fabless** + software 模式，capex 极小（季度 $0.1-0.2
 > 4. **NVLink Fusion 风险** — NVDA 创造的"在 NVDA 平台里嵌入自研 ASIC" 模式如果成功，将削弱 AVGO 与 hyperscaler 的直接绑定
 > 5. **欧盟反垄断对 VMware 业务**
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **AI XPU 收入 FY25 $15B → FY26 $25B+ (+60%)** — hyperscaler 自研 ASIC 浪潮的最大受益者
+2. **Tomahawk 系列以太网交换机**在 AI 网络市场份额 60%+
+3. **Google TPU + Meta MTIA** 等多家 hyperscaler 长期 design partnership
+4. **VMware 整合现金流**对冲 semi 周期波动 — 软硬两条腿
+5. **Hock Tan 历史最强 capital allocator** + 4-5% dividend yield 是 Mag 7 最高
+
+### 🐻 Bear
+1. **客户集中度** — Google + Meta 自研 ASIC 业务收入占比可能 > 30%
+2. **NVLink Fusion 削弱 AVGO 与 hyperscaler 直接绑定** — NVDA 主动让步换 rack-level lock-in
+3. **VMware 客户流失加速**（涨价 + 简化产品后 OpenStack / 公有云 substitution）
+4. **TSM CoWoS 产能依赖** + 与 NVDA 抢同一瓶颈
+5. **EV/Revenue ~35x** 估值已 premium
+
+### 关键决胜信号
+- ✅ Bull：AI semis YoY ≥ 50% 维持 4 季度 + 新增 hyperscaler ASIC design 公布
+- ✅ Bear：任一 hyperscaler ASIC 合同被取消 / 转 NVLink Fusion + VMware ARR 流失加速
+
+---
+
 ## 9. Valuation
 
 - 市值 $2.0T

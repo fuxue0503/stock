@@ -146,6 +146,29 @@ These three regulatory threads compound: tax credit certainty (OBBBA) + market s
 
 ---
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **美国最大核电运营商**（22 GW，14 站 25 机组）+ **行业最佳 capacity factor 94.7%**
+2. **Microsoft TMI 重启 + Meta Clinton 共 ~1.5 GW 20 年 PPA** 锁定现金流可见度
+3. **OBBBA (2025-07) 锁定 IRA 核电 PTC** + 高级核电 bonus adder
+4. **DOE Office of Energy Dominance $1B 担保贷款** — 政府背书的低成本融资范例
+5. **PJM 改革倾向于发电方** + FERC 12/2025 co-located load 命令为新建 PPA 创造监管确定性
+
+### 🐻 Bear
+1. **EV/EBITDA ~17x** 高于历史中位 ~10x — 任何 PPA 流停滞都会触发 derate
+2. **核电运营事故风险**（虽 capacity factor 高但小概率事件影响巨大）
+3. **NRC 监管风险** — 任何机组 license 不批 / 重大延期都会冲击
+4. **数据中心建设进度风险** — Microsoft / Meta PPA 都依赖 hyperscaler 自身按计划部署 datacenter；如果 ai_capex_super_cycle 减速则 take-or-pay 反向风险
+5. **利率上行**对长期 PPA 类现金流估值敏感
+6. **后续 PPA 流速度不确定** — 当前 thesis 隐含 12 个月内再签新 PPA
+
+### 关键决胜信号
+- ✅ Bull：12 个月内再签 ≥ 1 份 hyperscaler 10y+ PPA + 核电 capacity factor ≥ 94%
+- ✅ Bear：核电单季 capacity factor < 90% / NRC 不批 Crane / hyperscaler 推迟 datacenter 启动
+
+---
+
 ## 9. Valuation
 
 > [CC] MVP 阶段尚未对接外部估值 API, 当前快照基于 yfinance + 已入库财务:

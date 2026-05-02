@@ -89,6 +89,29 @@ GEV 是设备 OEM，capex 不像电力运营商那样以发电资产为主，主
 > 5. **欧洲 + 中国市场地缘** — 中国市场已基本失去（贸易战 + 国产替代）
 > 6. **净利 vs 营业利润大差异** — 投资者需关注 underlying 经济实质，而非账面 net income
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **燃气轮机全球前三**（与 Siemens Energy / 三菱重工三足）— AI datacenter 新建电厂直接受益
+2. **GE 100 年 service contracts** 是稳定 recurring stream
+3. **GE Hitachi BWRX-300 SMR 期权** — 核电 OEM 长期增长曲线
+4. **美国本土制造 + IRA 加持** — 关税战大背景优势
+5. **Backlog 持续创新高** — 订单簿是中长期 visibility 来源
+
+### 🐻 Bear
+1. **Wind 业务持续亏损** — FY25 op income 仍负是核心拖累
+2. **op margin 仅 2-6%** — 远低于 power 赛道 IPP 的 15-20%
+3. **燃气轮机订单 18-36 个月滞后** — backlog 强劲 ≠ 即期收入
+4. **EV/Revenue ~7.5x + P/(op earnings) ~175x** 估值已极贵
+5. **政策反转风险** — 美国如果重新激进推可再生 + 储能，燃气新建潮缩短
+6. **净利 >> 营业利润反映 spin-off 后非经常项** — 不可持续
+
+### 关键决胜信号
+- ✅ Bull：燃气轮机 backlog YoY ≥ 20% 维持 4 季度 + Wind segment op income 转正
+- ✅ Bear：Wind 亏损扩大 ≥ $1B/年 + hyperscaler 取消已宣布燃气电厂订单
+
+---
+
 ## 9. Valuation
 
 - 市值 $286B

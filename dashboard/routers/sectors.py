@@ -111,6 +111,22 @@ def sector_detail(request: Request, sector_id: str) -> HTMLResponse:
             )
             related_macro = cur.fetchall()
 
+    # Sector-level news aggregation (T1 + T2 tickers)
+    all_tickers = list(set(t1 + t2))
+    news_rows: list = []
+    if all_tickers:
+        with get_conn() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT title, publisher, publish_time, url, related_tickers
+                FROM news WHERE related_tickers && %s
+                ORDER BY publish_time DESC NULLS LAST
+                LIMIT 25
+                """,
+                (all_tickers,),
+            )
+            news_rows = list(cur.fetchall())
+
     return templates.TemplateResponse(
         request, "sector_detail.html",
         {
@@ -125,6 +141,7 @@ def sector_detail(request: Request, sector_id: str) -> HTMLResponse:
             "compare_html": compare_html,
             "related_macro": related_macro,
             "has_doc": doc_path.exists(),
+            "news": news_rows,
         },
     )
 

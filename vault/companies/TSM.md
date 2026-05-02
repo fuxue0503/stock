@@ -95,6 +95,28 @@ CY2025 capex（yfinance, in TWD billions）：
 > 5. **Samsung / Intel 制程追赶** — 中长期可能蚕食 leadership
 > 6. **货币风险**（TWD 兑 USD 波动直接影响 ADR 估值）
 
+## 8.5 Bull/Bear 多空博弈（截至 2026-05-01）
+
+### 🐂 Bull
+1. **N2/N3 + CoWoS 全球唯一商业化** — Samsung 良率长期落后，TSM 是 AI 加速器**物理瓶颈**
+2. **AI 加速器对先进制程需求结构性** — NVDA + AMD + AVGO + GOOGL 全部依赖 TSM
+3. **CoWoS 产能从 30K → 80K wafers/月**（2026 目标）= 直接对应 AI capex 上行
+4. **N2 制程 2026 H2 量产** + A16 backside power 2027 路线清晰
+5. **AAPL + NVDA 双 mega 客户**结构稳定
+
+### 🐻 Bear
+1. **台海地缘风险** — 是 TSM 估值的最大 tail risk discount source
+2. **客户集中度** — AAPL + NVDA 合计 ~30% 收入
+3. **海外 fab 成本高 30%+** — Arizona / Japan / Germany 长期 ROIC 待证
+4. **EV/Revenue ~24x** + P/E ~57x — 估值已是 hyperscaler 最贵之一
+5. **TWD 兑 USD 强势对 ADR 估值的反向汇兑影响**
+
+### 关键决胜信号
+- ✅ Bull：CoWoS 2026 末达 80K/月 + N2 2026 H2 大客户量产
+- ✅ Bear：任一台海重大地缘事件 + N2 良率不达预期 + Samsung 在 N2 追上
+
+---
+
 ## 9. Valuation
 
 - 市值 $2.06T
