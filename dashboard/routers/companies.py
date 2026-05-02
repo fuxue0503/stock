@@ -183,13 +183,82 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
     rev_consensus = fetch_revenue_consensus(ticker)
     reco = fetch_recommendation_summary(ticker)
 
+    # Sector mapping for accent color
+    universe = yaml.safe_load((PROJECT_ROOT / "config" / "universe.yaml").read_text(encoding="utf-8"))
+    sector_id = None
+    for sec, lst in (universe.get("tier_1") or {}).items():
+        if any(c["ticker"] == ticker for c in lst):
+            sector_id = sec
+            break
+    if not sector_id:
+        for sec, tickers in (universe.get("tier_2") or {}).items():
+            if ticker in tickers:
+                sector_id = sec
+                break
+    sector_id = sector_id or meta.get("sub_sector")
+
+    # Trend series for charts (oldest → newest)
+    trend = list(reversed(financials))
+    trend_labels = [r["fiscal_period"] for r in trend]
+    def _to_b(rows, key):
+        return [round(float(r[key]) / 1e9, 2) if r[key] is not None else None for r in rows]
+    trend_data = {
+        "labels": trend_labels,
+        "revenue": _to_b(trend, "revenue"),
+        "operating_income": _to_b(trend, "operating_income"),
+        "net_income": _to_b(trend, "net_income"),
+        "capex": _to_b(trend, "capex"),
+        "free_cash_flow": _to_b(trend, "free_cash_flow"),
+    }
+
+    # KPIs (latest quarter + YoY where possible)
+    latest = financials[0] if financials else None
+    year_ago = financials[4] if len(financials) >= 5 else None
+
+    def _yoy(curr_key, prev_key=None):
+        prev_key = prev_key or curr_key
+        if not (latest and year_ago):
+            return None
+        c = latest[curr_key]; p = year_ago[prev_key]
+        if c is None or p is None or float(p) == 0:
+            return None
+        return (float(c) - float(p)) / abs(float(p))
+
+    kpis = {
+        "revenue": {
+            "value": float(latest["revenue"]) if latest and latest["revenue"] else None,
+            "yoy": _yoy("revenue"),
+            "label": "Revenue (latest Q)",
+        },
+        "op_margin": {
+            "value": (float(latest["operating_income"]) / float(latest["revenue"]))
+                if (latest and latest["operating_income"] and latest["revenue"]) else None,
+            "yoy": None,
+            "label": "Op Margin",
+            "is_pct": True,
+        },
+        "net_income": {
+            "value": float(latest["net_income"]) if latest and latest["net_income"] else None,
+            "yoy": _yoy("net_income"),
+            "label": "Net Income",
+        },
+        "capex": {
+            "value": float(latest["capex"]) if latest and latest["capex"] else None,
+            "yoy": _yoy("capex"),
+            "label": "Capex",
+        },
+    }
+
     return templates.TemplateResponse(
         request, "company_detail.html",
         {
             "today": date.today().isoformat(),
             "ticker": ticker,
             "company": company,
+            "sector_id": sector_id,
             "financials": financials,
+            "trend_data": trend_data,
+            "kpis": kpis,
             "theses": theses,
             "analyst_notes": analyst_notes,
             "sentiment_counts": sentiment_counts,

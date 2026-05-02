@@ -74,6 +74,39 @@ def today_page(request: Request) -> HTMLResponse:
         )
         macro_top = cur.fetchall()
 
+        cur.execute(
+            """
+            SELECT obs_date, obs_value
+            FROM macro_observations
+            WHERE series_id = 'CUSTOM:hyperscaler_capex'
+            ORDER BY obs_date
+            """
+        )
+        capex_rows = cur.fetchall()
+
+    hyperscaler_capex = None
+    if capex_rows:
+        latest = capex_rows[-1]
+        target = latest["obs_date"] - timedelta(days=350)
+        prior = None
+        for r in capex_rows[:-1]:
+            if r["obs_date"] <= target + timedelta(days=30) and r["obs_date"] >= target - timedelta(days=30):
+                prior = r
+                break
+        yoy = None
+        if prior and prior["obs_value"]:
+            yoy = (float(latest["obs_value"]) - float(prior["obs_value"])) / float(prior["obs_value"])
+        hyperscaler_capex = {
+            "latest": float(latest["obs_value"]),
+            "latest_date": str(latest["obs_date"]),
+            "yoy": yoy,
+            "n_quarters": len(capex_rows),
+            "points": [
+                {"date": str(r["obs_date"]), "value": float(r["obs_value"])}
+                for r in capex_rows
+            ],
+        }
+
     return templates.TemplateResponse(
         request, "today.html",
         {
@@ -83,5 +116,6 @@ def today_page(request: Request) -> HTMLResponse:
             "upcoming": upcoming,
             "recent_reviews": recent_reviews,
             "macro_top": macro_top,
+            "hyperscaler_capex": hyperscaler_capex,
         },
     )

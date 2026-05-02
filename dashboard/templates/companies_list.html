@@ -2,57 +2,66 @@
 {% block title %}Companies · Equity Research{% endblock %}
 {% block content %}
 
-<h1 class="text-2xl font-bold mb-2 text-amber-400">Company coverage</h1>
-<p class="text-sm text-zinc-500 mb-6">{{ total }} companies · grouped by AI value-chain sector</p>
+<div class="flex items-end justify-between flex-wrap gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold mb-1">Company coverage</h1>
+    <p class="text-sm text-zinc-500">{{ total }} companies · grouped by AI value-chain sector</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <input id="filter-input" type="search" placeholder="🔍 ticker or name..."
+      class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 w-56"
+      oninput="filterRows(this.value)">
+  </div>
+</div>
 
 {% for block in sector_blocks %}
-<section class="mb-6">
-  <div class="flex items-baseline gap-3 mb-3 border-b border-amber-700/50 pb-1">
-    <h2 class="text-lg font-semibold text-amber-300">
-      <a href="/sectors/{{ block.id }}" class="hover:text-amber-200">{{ block.name }}</a>
-    </h2>
-    <span class="text-zinc-400 text-sm">{{ block.name_zh }}</span>
-    <span class="ml-auto text-xs text-zinc-500">{{ block.rows|length }} companies</span>
-  </div>
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+<section class="mb-6 sector-{{ block.id }}">
+  <a href="/sectors/{{ block.id }}" class="card-link block">
+  <div class="card rounded-xl overflow-hidden">
+    <div class="px-4 py-3 flex items-baseline gap-3 border-b border-zinc-800/40" style="background: linear-gradient(90deg, rgba(var(--accent-rgb),0.12), transparent)">
+      <h2 class="text-lg font-semibold" style="color: var(--accent)">{{ block.name }}</h2>
+      <span class="text-zinc-400 text-sm">{{ block.name_zh }}</span>
+      <span class="ml-auto text-xs text-zinc-500">{{ block.rows|length }} companies</span>
+    </div>
     <table class="w-full text-sm">
-      <thead class="bg-zinc-950 border-b border-zinc-800">
-        <tr class="text-zinc-400">
+      <thead class="bg-zinc-950/40">
+        <tr class="text-zinc-400 text-xs">
           <th class="text-left py-2 px-3">Ticker</th>
           <th class="text-left">Name</th>
           <th class="text-right">Mkt Cap</th>
           <th class="text-center">Brief</th>
           <th class="text-center">Theses</th>
-          <th class="text-center">Filings (idx)</th>
+          <th class="text-center">Indexed</th>
         </tr>
       </thead>
       <tbody>
       {% for r in block.rows %}
-      <tr class="border-b border-zinc-900 hover:bg-zinc-800/40">
+      <tr class="border-b border-zinc-900/60 hover:bg-zinc-800/30 transition-colors company-row" data-search="{{ r.ticker }} {{ r.name|lower }}">
         <td class="py-2 px-3 font-mono">
-          <a href="/companies/{{ r.ticker }}" class="text-amber-300 hover:text-amber-200">{{ r.ticker }}</a>
+          <a href="/companies/{{ r.ticker }}" class="font-bold hover:underline" style="color: var(--accent)">{{ r.ticker }}</a>
         </td>
         <td>{{ r.name }}</td>
-        <td class="text-right text-zinc-300">{% if r.market_cap_usd %}${{ '%.1f'|format(r.market_cap_usd|float / 1e9) }}B{% else %}—{% endif %}</td>
-        <td class="text-center">{% if r.has_brief %}<span class="text-green-400">✓</span>{% else %}<span class="text-zinc-600">—</span>{% endif %}</td>
-        <td class="text-center">{% if r.active_theses %}<span class="text-amber-300">{{ r.active_theses }}</span>{% else %}<span class="text-zinc-600">0</span>{% endif %}</td>
-        <td class="text-center text-zinc-400">{{ r.n_indexed }}/{{ r.n_filings }}</td>
+        <td class="text-right text-zinc-300 number-big">{% if r.market_cap_usd %}${{ '%.1f'|format(r.market_cap_usd|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-center">{% if r.has_brief %}<span class="text-green-400">✓</span>{% else %}<span class="text-zinc-700">—</span>{% endif %}</td>
+        <td class="text-center">{% if r.active_theses %}<span class="px-2 py-0.5 rounded-full text-xs font-bold" style="background: rgba(var(--accent-rgb),0.2); color: var(--accent)">{{ r.active_theses }}</span>{% else %}<span class="text-zinc-700">0</span>{% endif %}</td>
+        <td class="text-center text-zinc-400 text-xs">{{ r.n_indexed }}/{{ r.n_filings }}</td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
+  </a>
 </section>
 {% endfor %}
 
 {% if unclassified %}
 <section>
-  <h2 class="text-lg font-semibold text-zinc-400 mb-3 border-b border-zinc-800 pb-1">Unclassified</h2>
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+  <h2 class="text-lg font-semibold text-zinc-400 mb-3">Unclassified</h2>
+  <div class="card rounded-xl overflow-hidden">
     <table class="w-full text-sm">
       <tbody>
       {% for r in unclassified %}
-      <tr class="border-b border-zinc-900">
+      <tr class="border-b border-zinc-900 company-row" data-search="{{ r.ticker }} {{ r.name|lower }}">
         <td class="py-2 px-3 font-mono"><a href="/companies/{{ r.ticker }}" class="text-amber-300 hover:text-amber-200">{{ r.ticker }}</a></td>
         <td>{{ r.name }}</td>
       </tr>
@@ -62,5 +71,15 @@
   </div>
 </section>
 {% endif %}
+
+<script>
+function filterRows(q) {
+  q = q.toLowerCase().trim();
+  document.querySelectorAll('.company-row').forEach(tr => {
+    const hay = tr.dataset.search.toLowerCase();
+    tr.style.display = (q === '' || hay.includes(q)) ? '' : 'none';
+  });
+}
+</script>
 
 {% endblock %}

@@ -2,64 +2,95 @@
 {% block title %}Today · Equity Research{% endblock %}
 {% block content %}
 
-<h1 class="text-2xl font-bold mb-6 text-amber-400">Today · {{ today }}</h1>
+<!-- Hero: AI Capex Super-Cycle -->
+{% if hyperscaler_capex %}
+<section class="card rounded-xl p-6 mb-6 relative overflow-hidden">
+  <div class="absolute top-0 left-0 right-0 h-1 gradient-amber"></div>
+  <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full opacity-10 gradient-amber blur-3xl"></div>
+  <div class="flex flex-wrap items-end gap-x-8 gap-y-3">
+    <div>
+      <div class="text-xs uppercase tracking-wider text-zinc-500 mb-1">AI Capex Super-Cycle Index</div>
+      <div class="text-xs text-zinc-500 mb-2">MSFT + GOOGL + META + AMZN aggregated quarterly capex</div>
+      <div class="flex items-baseline gap-3">
+        <div class="text-6xl font-bold number-big text-grad-amber">${{ '%.1f'|format(hyperscaler_capex.latest|float / 1e9) }}<span class="text-3xl text-zinc-400">B</span></div>
+        {% if hyperscaler_capex.yoy %}
+        <div class="text-2xl font-bold {% if hyperscaler_capex.yoy > 0 %}text-green-400{% else %}text-red-400{% endif %}">
+          {% if hyperscaler_capex.yoy > 0 %}▲{% else %}▼{% endif %} {{ '%.0f'|format(hyperscaler_capex.yoy * 100) }}%
+        </div>
+        {% endif %}
+      </div>
+      <div class="text-xs text-zinc-500 mt-1">{{ hyperscaler_capex.latest_date }} · {{ hyperscaler_capex.n_quarters }} quarters tracked</div>
+    </div>
+    <div class="flex-1 min-w-[280px] max-w-[600px]">
+      <canvas id="capex-hero-chart" height="80"></canvas>
+    </div>
+  </div>
+</section>
+{% endif %}
 
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-    <h2 class="font-semibold mb-3 text-amber-300">最近 14 天 filings (10-K / 10-Q / 8-K)</h2>
+<h1 class="text-2xl font-bold mb-4">Today <span class="text-zinc-500 text-sm font-normal">· {{ today }}</span></h1>
+
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold mb-3 text-amber-300 flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+      最近 14 天 filings
+    </h2>
     {% if recent_filings %}
     <table class="w-full text-sm">
-      <thead><tr class="text-zinc-400 border-b border-zinc-800">
-        <th class="text-left py-1">Date</th>
-        <th class="text-left">Ticker</th>
-        <th class="text-left">Form</th>
-        <th class="text-left">Period</th>
+      <thead><tr class="text-zinc-400 border-b border-zinc-800 text-xs">
+        <th class="text-left py-1">Date</th><th class="text-left">Ticker</th>
+        <th class="text-left">Form</th><th class="text-left">Period</th>
       </tr></thead>
       <tbody>
         {% for f in recent_filings %}
-        <tr class="border-b border-zinc-900">
-          <td class="py-1 text-zinc-400">{{ f.filing_date }}</td>
-          <td class="text-amber-300 font-mono">{{ f.ticker }}</td>
+        <tr class="border-b border-zinc-900 hover:bg-zinc-800/30 transition-colors">
+          <td class="py-1 text-zinc-400 text-xs">{{ f.filing_date }}</td>
+          <td><a href="/companies/{{ f.ticker }}" class="text-amber-300 font-mono hover:text-amber-200">{{ f.ticker }}</a></td>
           <td>{{ f.form_type }}</td>
-          <td class="text-zinc-500">{{ f.period_of_report or '—' }}</td>
+          <td class="text-zinc-500 text-xs">{{ f.period_of_report or '—' }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
-    {% else %}<p class="text-zinc-500">_no recent filings — run `equity ingest --ticker XX`_</p>{% endif %}
+    {% else %}<p class="text-zinc-500">_no recent filings_</p>{% endif %}
   </div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-    <h2 class="font-semibold mb-3 text-amber-300">未来 14 天 events</h2>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold mb-3 text-amber-300 flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+      未来 14 天 events
+    </h2>
     {% if upcoming %}
-    <ul class="text-sm space-y-1">
+    <ul class="text-sm space-y-1.5">
       {% for e in upcoming %}
-      <li>
-        <span class="text-zinc-400">{{ e.event_date }}</span> ·
-        <span class="text-amber-300 font-mono">{{ e.ticker or '*' }}</span> ·
-        <span class="text-zinc-300">{{ e.event_type }}</span> —
-        {{ e.description or '' }}
+      <li class="flex items-center gap-2 py-1 hover:bg-zinc-800/30 rounded px-1">
+        <span class="text-zinc-400 text-xs w-20">{{ e.event_date }}</span>
+        <a href="/companies/{{ e.ticker }}" class="text-amber-300 font-mono text-xs">{{ e.ticker or '*' }}</a>
+        <span class="text-zinc-300 text-xs">{{ e.event_type }}</span>
+        <span class="text-zinc-500 text-xs ml-auto">{{ e.description or '' }}</span>
       </li>
       {% endfor %}
     </ul>
-    {% else %}<p class="text-zinc-500">_no events scheduled. PRD §8.6 events 表暂未填充, Week 4 后 post_earnings_pipeline 会写入_</p>{% endif %}
+    {% else %}<p class="text-zinc-500 text-sm">_events 表空 · 跑 `equity events refresh` 拉财报日历_</p>{% endif %}
   </div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-    <h2 class="font-semibold mb-3 text-amber-300">最近 thesis verdicts</h2>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold mb-3 text-amber-300 flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+      最近 thesis verdicts
+    </h2>
     {% if recent_reviews %}
     <table class="w-full text-sm">
-      <thead><tr class="text-zinc-400 border-b border-zinc-800">
-        <th class="text-left py-1">Date</th>
-        <th class="text-left">Ticker</th>
-        <th class="text-left">Period</th>
-        <th class="text-left">Verdict</th>
+      <thead><tr class="text-zinc-400 border-b border-zinc-800 text-xs">
+        <th class="text-left py-1">Date</th><th class="text-left">Ticker</th>
+        <th class="text-left">Period</th><th class="text-left">Verdict</th>
       </tr></thead>
       <tbody>
         {% for r in recent_reviews %}
         <tr class="border-b border-zinc-900">
-          <td class="py-1 text-zinc-400">{{ r.review_date }}</td>
-          <td class="text-amber-300 font-mono">{{ r.ticker }}</td>
+          <td class="py-1 text-zinc-400 text-xs">{{ r.review_date }}</td>
+          <td class="text-amber-300 font-mono text-xs">{{ r.ticker }}</td>
           <td>{{ r.fiscal_period }}</td>
           <td>
             {% if r.verdict == 'validated' %}<span class="text-green-400">✓ {{ r.verdict }}</span>
@@ -70,14 +101,17 @@
         {% endfor %}
       </tbody>
     </table>
-    {% else %}<p class="text-zinc-500">_尚无验证记录。Week 4 thesis-check pipeline 上线后此处会自动出现_</p>{% endif %}
+    {% else %}<p class="text-zinc-500 text-sm">_无 verdict_</p>{% endif %}
   </div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
-    <h2 class="font-semibold mb-3 text-amber-300">关键宏观快照</h2>
+  <div class="card rounded-xl p-5">
+    <h2 class="font-semibold mb-3 text-amber-300 flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+      关键宏观快照
+    </h2>
     {% if macro_top %}
     <table class="w-full text-sm">
-      <thead><tr class="text-zinc-400 border-b border-zinc-800">
+      <thead><tr class="text-zinc-400 border-b border-zinc-800 text-xs">
         <th class="text-left py-1">Series</th>
         <th class="text-right">Latest</th>
         <th class="text-right">As of</th>
@@ -86,8 +120,8 @@
         {% for m in macro_top %}
         <tr class="border-b border-zinc-900">
           <td class="py-1 font-mono text-xs">{{ m.series_id }}</td>
-          <td class="text-right text-amber-200">{{ '%.2f'|format(m.latest|float) if m.latest else '—' }}</td>
-          <td class="text-right text-zinc-500">{{ m.latest_date or '—' }}</td>
+          <td class="text-right text-amber-200 font-medium number-big">{{ '%.2f'|format(m.latest|float) if m.latest else '—' }}</td>
+          <td class="text-right text-zinc-500 text-xs">{{ m.latest_date or '—' }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -95,5 +129,36 @@
     {% else %}<p class="text-zinc-500">_run `equity macro-pull-all`_</p>{% endif %}
   </div>
 </section>
+
+{% if hyperscaler_capex and hyperscaler_capex.points %}
+<script>
+const points = {{ hyperscaler_capex.points | tojson }};
+const ctx = document.getElementById('capex-hero-chart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: points.map(p => p.date),
+      datasets: [{
+        data: points.map(p => p.value / 1e9),
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245,158,11,0.15)',
+        fill: true, tension: 0.35,
+        borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6,
+        pointBackgroundColor: '#fbbf24',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => '$' + c.parsed.y.toFixed(1) + 'B' } } },
+      scales: {
+        x: { ticks: { color: '#71717a', font: {size: 10} }, grid: { display: false } },
+        y: { ticks: { color: '#71717a', font: {size: 10}, callback: v => '$' + v + 'B' }, grid: { color: 'rgba(63,63,70,0.3)' } }
+      }
+    }
+  });
+}
+</script>
+{% endif %}
 
 {% endblock %}

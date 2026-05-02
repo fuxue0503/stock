@@ -6,22 +6,70 @@
   <title>{% block title %}Equity Research{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(245,158,11,0.04) 0%, transparent 40%),
+        radial-gradient(circle at 80% 100%, rgba(168,85,247,0.04) 0%, transparent 40%),
+        #09090b;
+      min-height: 100vh;
+    }
+    .card {
+      background: linear-gradient(135deg, rgba(39,39,42,0.6) 0%, rgba(24,24,27,0.6) 100%);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(63,63,70,0.6);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: rgba(245,158,11,0.4);
+    }
+    .card-link:hover { transform: translateY(-2px); }
+    .gradient-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .gradient-purple { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+    .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+    .gradient-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+    .text-grad-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .sector-ai_models    { --accent: #a855f7; --accent-rgb: 168,85,247; }
+    .sector-ai_apps      { --accent: #3b82f6; --accent-rgb: 59,130,246; }
+    .sector-ai_hardware  { --accent: #f59e0b; --accent-rgb: 245,158,11; }
+    .sector-power        { --accent: #10b981; --accent-rgb: 16,185,129; }
+    .accent-bar { height: 3px; background: var(--accent, #f59e0b); border-radius: 2px; }
+    .pulse-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 6px #10b981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.4 } }
+    .nav-link { position: relative; padding: 0.4rem 0.7rem; border-radius: 6px; transition: background 0.15s; }
+    .nav-link:hover { background: rgba(63,63,70,0.4); }
+    .nav-link.active { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .number-big {
+      font-feature-settings: "tnum" 1;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen">
-  <nav class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-      <a href="/" class="font-semibold text-amber-400">Equity Research</a>
-      <a href="/" class="hover:text-amber-300">Today</a>
-      <a href="/watchlist" class="hover:text-amber-300">Watchlist</a>
-      <a href="/companies" class="hover:text-amber-300">Companies</a>
-      <a href="/sectors" class="hover:text-amber-300">Sectors</a>
-      <a href="/filings" class="hover:text-amber-300">Filings (RAG)</a>
-      <a href="/macro" class="hover:text-amber-300">Macro</a>
-      <a href="/theses" class="hover:text-amber-300">Theses</a>
-      <span class="ml-auto text-xs text-zinc-500">localhost · {{ today }}</span>
+<body class="text-zinc-100 min-h-screen">
+  <nav class="border-b border-zinc-800/60 sticky top-0 z-10 bg-zinc-950/70 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-1 gap-y-2">
+      <a href="/" class="flex items-center gap-2 mr-4">
+        <span class="w-2 h-2 gradient-amber rounded-full"></span>
+        <span class="font-semibold text-grad-amber">Equity Research</span>
+      </a>
+      <a href="/" class="nav-link text-sm">Today</a>
+      <a href="/watchlist" class="nav-link text-sm">Watchlist</a>
+      <a href="/companies" class="nav-link text-sm">Companies</a>
+      <a href="/sectors" class="nav-link text-sm">Sectors</a>
+      <a href="/filings" class="nav-link text-sm">Filings · RAG</a>
+      <a href="/macro" class="nav-link text-sm">Macro</a>
+      <a href="/theses" class="nav-link text-sm">Theses</a>
+      <span class="ml-auto text-xs text-zinc-500 flex items-center gap-2">
+        <span class="pulse-dot"></span>
+        localhost · {{ today }}
+      </span>
     </div>
   </nav>
   <main class="max-w-7xl mx-auto px-4 py-6">

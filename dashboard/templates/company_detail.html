@@ -1,48 +1,102 @@
 {% extends "base.html" %}
-{% block title %}{{ ticker }} · Company Brief{% endblock %}
+{% block title %}{{ ticker }} · {{ company.name }}{% endblock %}
 {% block content %}
 
 {% include "_markdown_styles.html" %}
 
-<div class="flex flex-wrap items-baseline gap-4 mb-6">
-  <h1 class="text-3xl font-bold text-amber-400 font-mono">{{ ticker }}</h1>
-  <span class="text-xl text-zinc-300">{{ company.name }}</span>
-  <span class="text-sm text-zinc-500">CIK {{ company.cik }}</span>
-  {% if company.market_cap_usd %}
-  <span class="ml-auto text-zinc-300">市值 <span class="text-amber-300 font-semibold">${{ '%.1f'|format(company.market_cap_usd|float / 1e9) }}B</span></span>
-  {% endif %}
-</div>
+<div class="sector-{{ sector_id or 'ai_hardware' }}">
 
-<nav class="flex gap-3 text-sm mb-6 border-b border-zinc-800 pb-2 flex-wrap">
-  <a href="#consensus" class="text-amber-300 hover:text-amber-200">Consensus 预期</a>
-  <a href="#bullbear" class="text-amber-300 hover:text-amber-200">Bull/Bear 多空</a>
-  <a href="#news" class="text-amber-300 hover:text-amber-200">News</a>
-  <a href="#financials" class="text-amber-300 hover:text-amber-200">Financials</a>
-  <a href="#theses" class="text-amber-300 hover:text-amber-200">Theses</a>
-  <a href="#analyst" class="text-amber-300 hover:text-amber-200">Analyst notes</a>
-  <a href="#filings" class="text-amber-300 hover:text-amber-200">Filings</a>
-  <a href="#brief" class="text-amber-300 hover:text-amber-200">Brief</a>
+<!-- HERO -->
+<header class="card rounded-xl p-6 mb-6 relative overflow-hidden">
+  <div class="absolute top-0 left-0 right-0 h-1" style="background: linear-gradient(90deg, var(--accent), transparent)"></div>
+  <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+    <div>
+      <div class="text-xs uppercase tracking-wider text-zinc-500 mb-1">{{ sector_id or 'unclassified' | replace('_', ' ') }}</div>
+      <h1 class="text-5xl font-bold font-mono number-big" style="color: var(--accent)">{{ ticker }}</h1>
+      <div class="text-xl text-zinc-300 mt-1">{{ company.name }}</div>
+    </div>
+    <div class="ml-auto flex flex-col items-end gap-1">
+      <div class="text-xs text-zinc-500">Market Cap</div>
+      <div class="text-3xl font-bold number-big">
+        {% if company.market_cap_usd %}${{ '%.1f'|format(company.market_cap_usd|float / 1e9) }}<span class="text-zinc-400 text-xl">B</span>{% else %}—{% endif %}
+      </div>
+      <div class="text-xs text-zinc-500">CIK {{ company.cik }} · {{ company.reporting_currency or 'USD' }}{% if company.fiscal_year_end_month %} · FY 月{{ company.fiscal_year_end_month }}{% endif %}</div>
+    </div>
+  </div>
+</header>
+
+<!-- KPI CARDS -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  {% for key, k in kpis.items() %}
+  <div class="card rounded-xl p-4">
+    <div class="text-xs text-zinc-400 uppercase tracking-wider mb-2">{{ k.label }}</div>
+    {% if k.value is not none %}
+      <div class="text-2xl font-bold number-big">
+        {% if k.is_pct %}{{ '%.1f'|format(k.value * 100) }}%
+        {% else %}${{ '%.2f'|format(k.value / 1e9) }}<span class="text-zinc-400 text-sm">B</span>
+        {% endif %}
+      </div>
+      {% if k.yoy is not none %}
+      <div class="text-xs mt-1">
+        {% if k.yoy > 0 %}<span class="text-green-400">▲ +{{ '%.0f'|format(k.yoy * 100) }}% YoY</span>
+        {% elif k.yoy < 0 %}<span class="text-red-400">▼ {{ '%.0f'|format(k.yoy * 100) }}% YoY</span>
+        {% else %}<span class="text-zinc-500">flat YoY</span>{% endif %}
+      </div>
+      {% else %}<div class="text-xs text-zinc-600 mt-1">&nbsp;</div>{% endif %}
+    {% else %}
+      <div class="text-2xl font-bold text-zinc-700">—</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<!-- TREND CHARTS (revenue + capex + op income sparklines) -->
+<section class="card rounded-xl p-5 mb-6">
+  <div class="flex items-center gap-3 mb-4">
+    <h2 class="text-lg font-semibold" style="color: var(--accent)">8-quarter trend</h2>
+    <div class="accent-bar w-16"></div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs text-zinc-400 mb-2">Revenue ($B)</div>
+      <canvas id="rev-chart" height="80"></canvas>
+    </div>
+    <div>
+      <div class="text-xs text-zinc-400 mb-2">Operating Income ($B)</div>
+      <canvas id="op-chart" height="80"></canvas>
+    </div>
+    <div>
+      <div class="text-xs text-zinc-400 mb-2">Capex ($B)</div>
+      <canvas id="capex-chart" height="80"></canvas>
+    </div>
+  </div>
+</section>
+
+<nav class="flex gap-1 text-sm mb-6 flex-wrap">
+  <a href="#consensus" class="nav-link">Consensus</a>
+  <a href="#bullbear" class="nav-link">Bull/Bear</a>
+  <a href="#news" class="nav-link">News</a>
+  <a href="#financials" class="nav-link">Financials</a>
+  <a href="#theses" class="nav-link">Theses</a>
+  <a href="#analyst" class="nav-link">Analyst notes</a>
+  <a href="#filings" class="nav-link">Filings</a>
+  <a href="#brief" class="nav-link">Brief</a>
 </nav>
 
-<!-- ========== Consensus 预期 ========== -->
-<section id="consensus" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <div class="flex items-baseline gap-2 mb-3">
-    <h2 class="text-lg font-semibold text-amber-300">下季 Consensus 预期 (yfinance)</h2>
-    <span class="text-xs text-zinc-500 ml-2">live</span>
+<!-- Consensus -->
+<section id="consensus" class="card rounded-xl p-5 mb-6">
+  <div class="flex items-baseline gap-3 mb-3">
+    <h2 class="text-lg font-semibold" style="color: var(--accent)">下季 Consensus</h2>
+    <span class="text-xs text-zinc-500">via yfinance · live</span>
   </div>
-
   {% if rev_consensus or eps_consensus %}
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <!-- Revenue -->
     <div>
       <h3 class="text-sm text-zinc-400 mb-2">Revenue ($B)</h3>
       <table class="w-full text-sm">
         <thead><tr class="text-zinc-500 border-b border-zinc-800 text-xs">
-          <th class="text-left py-1">Period</th>
-          <th class="text-right">Avg</th>
-          <th class="text-right">Range</th>
-          <th class="text-right">YoY</th>
-          <th class="text-right">N</th>
+          <th class="text-left py-1">Period</th><th class="text-right">Avg</th>
+          <th class="text-right">Range</th><th class="text-right">YoY</th><th class="text-right">N</th>
         </tr></thead>
         <tbody>
         {% for k in ['currentQuarter','nextQuarter','currentYear','nextYear'] %}
@@ -50,33 +104,25 @@
         {% if r %}
         <tr class="border-b border-zinc-900">
           <td class="py-1 font-mono text-xs">{{ k }}</td>
-          <td class="text-right text-amber-200">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate / 1e9) }}{% else %}—{% endif %}</td>
+          <td class="text-right font-bold" style="color: var(--accent)">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate / 1e9) }}{% else %}—{% endif %}</td>
           <td class="text-right text-zinc-500 text-xs">{% if r.low and r.high %}{{ '%.1f'|format(r.low / 1e9) }} - {{ '%.1f'|format(r.high / 1e9) }}{% else %}—{% endif %}</td>
           <td class="text-right text-xs">
-            {% if r.growth %}
-              {% if r.growth > 0 %}<span class="text-green-400">+{{ '%.0f'|format(r.growth * 100) }}%</span>
-              {% elif r.growth < 0 %}<span class="text-red-400">{{ '%.0f'|format(r.growth * 100) }}%</span>
-              {% else %}<span class="text-zinc-500">0</span>{% endif %}
+            {% if r.growth %}{% if r.growth > 0 %}<span class="text-green-400">▲{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% else %}<span class="text-red-400">▼{{ '%.0f'|format(r.growth * 100) }}%</span>{% endif %}
             {% else %}—{% endif %}
           </td>
           <td class="text-right text-zinc-500 text-xs">{{ r.n_analysts or '—' }}</td>
         </tr>
-        {% endif %}
-        {% endfor %}
+        {% endif %}{% endfor %}
         </tbody>
       </table>
     </div>
-
-    <!-- EPS -->
     <div>
       <h3 class="text-sm text-zinc-400 mb-2">EPS ($)</h3>
       <table class="w-full text-sm">
         <thead><tr class="text-zinc-500 border-b border-zinc-800 text-xs">
-          <th class="text-left py-1">Period</th>
-          <th class="text-right">Avg</th>
-          <th class="text-right">Range</th>
-          <th class="text-right">YoY</th>
-          <th class="text-right">N</th>
+          <th class="text-left py-1">Period</th><th class="text-right">Avg</th>
+          <th class="text-right">Range</th><th class="text-right">YoY</th><th class="text-right">N</th>
         </tr></thead>
         <tbody>
         {% for k in ['currentQuarter','nextQuarter','currentYear','nextYear'] %}
@@ -84,196 +130,189 @@
         {% if r %}
         <tr class="border-b border-zinc-900">
           <td class="py-1 font-mono text-xs">{{ k }}</td>
-          <td class="text-right text-amber-200">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate) }}{% else %}—{% endif %}</td>
+          <td class="text-right font-bold" style="color: var(--accent)">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate) }}{% else %}—{% endif %}</td>
           <td class="text-right text-zinc-500 text-xs">{% if r.low and r.high %}{{ '%.2f'|format(r.low) }} - {{ '%.2f'|format(r.high) }}{% else %}—{% endif %}</td>
           <td class="text-right text-xs">
-            {% if r.growth %}
-              {% if r.growth > 0 %}<span class="text-green-400">+{{ '%.0f'|format(r.growth * 100) }}%</span>
-              {% elif r.growth < 0 %}<span class="text-red-400">{{ '%.0f'|format(r.growth * 100) }}%</span>
-              {% else %}<span class="text-zinc-500">0</span>{% endif %}
+            {% if r.growth %}{% if r.growth > 0 %}<span class="text-green-400">▲{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% else %}<span class="text-red-400">▼{{ '%.0f'|format(r.growth * 100) }}%</span>{% endif %}
             {% else %}—{% endif %}
           </td>
           <td class="text-right text-zinc-500 text-xs">{{ r.n_analysts or '—' }}</td>
         </tr>
-        {% endif %}
-        {% endfor %}
+        {% endif %}{% endfor %}
         </tbody>
       </table>
     </div>
   </div>
-  {% else %}
-  <p class="text-zinc-500 text-sm">_yfinance consensus data not available for this ticker_</p>
-  {% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_yfinance consensus 暂无_</p>{% endif %}
 </section>
 
-<!-- ========== Bull/Bear 多空博弈 ========== -->
-<section id="bullbear" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold text-amber-300 mb-3">Bull/Bear 多空博弈</h2>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-    <!-- Sell-side reco summary (live yfinance) -->
-    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
-      <div class="text-xs text-zinc-400 mb-2">Sell-side analyst recommendations</div>
+<!-- Bull/Bear -->
+<section id="bullbear" class="card rounded-xl p-5 mb-6">
+  <div class="flex items-baseline gap-3 mb-3">
+    <h2 class="text-lg font-semibold" style="color: var(--accent)">Bull / Bear 多空博弈</h2>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+    <div class="rounded-lg p-3" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(63,63,70,0.4)">
+      <div class="text-xs text-zinc-400 mb-2">Sell-side recommendations</div>
       {% if reco %}
-      <div class="flex items-end gap-1 h-12">
-        {% set total = (reco.strongBuy or 0) + (reco.buy or 0) + (reco.hold or 0) + (reco.sell or 0) + (reco.strongSell or 0) %}
+      {% set total = (reco.strongBuy or 0) + (reco.buy or 0) + (reco.hold or 0) + (reco.sell or 0) + (reco.strongSell or 0) %}
+      <div class="flex items-end gap-1 h-12 mb-2">
         {% if total > 0 %}
-          {% if reco.strongBuy %}<div class="flex-1 bg-green-500" style="height: {{ (reco.strongBuy / total * 100)|round }}%" title="Strong Buy: {{ reco.strongBuy }}"></div>{% endif %}
-          {% if reco.buy %}<div class="flex-1 bg-green-700" style="height: {{ (reco.buy / total * 100)|round }}%" title="Buy: {{ reco.buy }}"></div>{% endif %}
-          {% if reco.hold %}<div class="flex-1 bg-yellow-700" style="height: {{ (reco.hold / total * 100)|round }}%" title="Hold: {{ reco.hold }}"></div>{% endif %}
-          {% if reco.sell %}<div class="flex-1 bg-red-700" style="height: {{ (reco.sell / total * 100)|round }}%" title="Sell: {{ reco.sell }}"></div>{% endif %}
-          {% if reco.strongSell %}<div class="flex-1 bg-red-500" style="height: {{ (reco.strongSell / total * 100)|round }}%" title="Strong Sell: {{ reco.strongSell }}"></div>{% endif %}
+          {% if reco.strongBuy %}<div style="flex:{{ reco.strongBuy }}; height:100%; background:linear-gradient(180deg,#10b981,#059669); border-radius:2px" title="Strong Buy: {{ reco.strongBuy }}"></div>{% endif %}
+          {% if reco.buy %}<div style="flex:{{ reco.buy }}; height:75%; background:linear-gradient(180deg,#34d399,#059669); border-radius:2px" title="Buy: {{ reco.buy }}"></div>{% endif %}
+          {% if reco.hold %}<div style="flex:{{ reco.hold }}; height:50%; background:linear-gradient(180deg,#fbbf24,#d97706); border-radius:2px" title="Hold: {{ reco.hold }}"></div>{% endif %}
+          {% if reco.sell %}<div style="flex:{{ reco.sell }}; height:35%; background:linear-gradient(180deg,#f87171,#dc2626); border-radius:2px" title="Sell: {{ reco.sell }}"></div>{% endif %}
+          {% if reco.strongSell %}<div style="flex:{{ reco.strongSell }}; height:25%; background:linear-gradient(180deg,#ef4444,#991b1b); border-radius:2px" title="Strong Sell: {{ reco.strongSell }}"></div>{% endif %}
         {% endif %}
       </div>
-      <div class="grid grid-cols-5 text-xs text-center mt-1">
-        <div><span class="text-green-400">{{ reco.strongBuy or 0 }}</span><div class="text-zinc-600">SB</div></div>
-        <div><span class="text-green-400">{{ reco.buy or 0 }}</span><div class="text-zinc-600">B</div></div>
-        <div><span class="text-yellow-400">{{ reco.hold or 0 }}</span><div class="text-zinc-600">H</div></div>
-        <div><span class="text-red-400">{{ reco.sell or 0 }}</span><div class="text-zinc-600">S</div></div>
-        <div><span class="text-red-400">{{ reco.strongSell or 0 }}</span><div class="text-zinc-600">SS</div></div>
+      <div class="grid grid-cols-5 text-xs text-center">
+        <div><span class="text-green-400 font-bold">{{ reco.strongBuy or 0 }}</span><div class="text-zinc-600">SB</div></div>
+        <div><span class="text-green-400 font-bold">{{ reco.buy or 0 }}</span><div class="text-zinc-600">B</div></div>
+        <div><span class="text-yellow-400 font-bold">{{ reco.hold or 0 }}</span><div class="text-zinc-600">H</div></div>
+        <div><span class="text-red-400 font-bold">{{ reco.sell or 0 }}</span><div class="text-zinc-600">S</div></div>
+        <div><span class="text-red-400 font-bold">{{ reco.strongSell or 0 }}</span><div class="text-zinc-600">SS</div></div>
       </div>
       {% else %}<p class="text-zinc-500 text-xs">_no data_</p>{% endif %}
     </div>
 
-    <!-- Vault analyst notes sentiment -->
-    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
+    <div class="rounded-lg p-3" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(63,63,70,0.4)">
       <div class="text-xs text-zinc-400 mb-2">Vault external notes (M8)</div>
-      <div class="space-y-1 text-sm">
-        <div class="flex justify-between"><span class="text-green-400">Bull</span><span>{{ sentiment_counts.bull or 0 }}</span></div>
-        <div class="flex justify-between"><span class="text-red-400">Bear</span><span>{{ sentiment_counts.bear or 0 }}</span></div>
-        <div class="flex justify-between"><span class="text-yellow-400">Mixed</span><span>{{ sentiment_counts.mixed or 0 }}</span></div>
-        <div class="flex justify-between"><span class="text-zinc-400">Neutral</span><span>{{ sentiment_counts.neutral or 0 }}</span></div>
+      <div class="space-y-2 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-green-400">▲ Bull</span>
+          <div class="flex items-center gap-2">
+            <div class="w-12 h-1.5 bg-zinc-800 rounded overflow-hidden"><div class="h-full bg-green-500" style="width: {{ (sentiment_counts.bull or 0) * 20 }}%"></div></div>
+            <span class="text-zinc-300 font-bold w-6 text-right">{{ sentiment_counts.bull or 0 }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-red-400">▼ Bear</span>
+          <div class="flex items-center gap-2">
+            <div class="w-12 h-1.5 bg-zinc-800 rounded overflow-hidden"><div class="h-full bg-red-500" style="width: {{ (sentiment_counts.bear or 0) * 20 }}%"></div></div>
+            <span class="text-zinc-300 font-bold w-6 text-right">{{ sentiment_counts.bear or 0 }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-yellow-400">⊙ Mixed</span>
+          <div class="flex items-center gap-2">
+            <div class="w-12 h-1.5 bg-zinc-800 rounded overflow-hidden"><div class="h-full bg-yellow-500" style="width: {{ (sentiment_counts.mixed or 0) * 20 }}%"></div></div>
+            <span class="text-zinc-300 font-bold w-6 text-right">{{ sentiment_counts.mixed or 0 }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-zinc-400">○ Neutral</span>
+          <div class="flex items-center gap-2">
+            <div class="w-12 h-1.5 bg-zinc-800 rounded overflow-hidden"><div class="h-full bg-zinc-500" style="width: {{ (sentiment_counts.neutral or 0) * 20 }}%"></div></div>
+            <span class="text-zinc-300 font-bold w-6 text-right">{{ sentiment_counts.neutral or 0 }}</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Action prompt -->
-    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
+    <div class="rounded-lg p-3" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(63,63,70,0.4)">
       <div class="text-xs text-zinc-400 mb-2">深度博弈分析</div>
-      <p class="text-xs text-zinc-300 mb-2">
-        本系统的 brief 第 8 节包含手工/Claude Code 写的 bull/bear 双方关键论点。最新 INTC + MU 已有结构化"Bull/Bear 多空博弈"段。
+      <p class="text-xs text-zinc-300 leading-relaxed mb-2">
+        Brief 的 §8.5 / §7.5 包含手工 + Claude Code 写的多空双方关键论点 + 决胜信号。
       </p>
-      <a href="#brief" class="text-amber-300 text-xs hover:text-amber-200">→ 跳转完整 brief 阅读</a>
+      <a href="#brief" class="text-xs hover:underline" style="color: var(--accent)">→ 跳转完整 brief 阅读</a>
     </div>
   </div>
-
-  {% if analyst_notes %}
-  <details class="text-sm">
-    <summary class="cursor-pointer text-zinc-400 hover:text-zinc-200 mb-2">展开外部 sentiment 分布对应的 analyst notes ({{ analyst_notes|length }})</summary>
-    <ul class="space-y-1 mt-2">
-      {% for n in analyst_notes %}
-      <li class="border-l-2 pl-2
-        {% if n.sentiment == 'bull' %}border-green-500
-        {% elif n.sentiment == 'bear' %}border-red-500
-        {% elif n.sentiment == 'mixed' %}border-yellow-500
-        {% else %}border-zinc-600{% endif %}">
-        <span class="text-xs text-zinc-500">{{ n.publish_date }}</span>
-        <span class="text-zinc-200">{{ n.title[:80] }}</span>
-        {% if n.url %}<a href="{{ n.url }}" target="_blank" class="text-blue-400 text-xs">↗</a>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-  </details>
-  {% endif %}
 </section>
 
-<!-- ========== Live News ========== -->
-<section id="news" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <div class="flex items-baseline gap-2 mb-3">
-    <h2 class="text-lg font-semibold text-amber-300">News (live)</h2>
-    <span class="text-xs text-zinc-500">via yfinance · 实时</span>
+<!-- News -->
+<section id="news" class="card rounded-xl p-5 mb-6">
+  <div class="flex items-baseline gap-3 mb-3">
+    <h2 class="text-lg font-semibold" style="color: var(--accent)">News</h2>
+    <span class="text-xs text-zinc-500">{{ news_source }} · {{ news|length }} 条</span>
   </div>
   {% if news %}
   <ul class="space-y-2 text-sm">
     {% for n in news %}
-    <li class="border-l-2 border-zinc-700 pl-3 hover:border-amber-500">
+    <li class="border-l-2 pl-3 py-1 hover:bg-zinc-800/30 transition-colors" style="border-color: var(--accent)">
       <div class="flex items-center gap-2 text-xs text-zinc-500">
-        <span>{{ n.publisher }}</span>
+        <span>{{ n.publisher or 'unknown' }}</span>
         {% if n.publish_time %}<span>· {{ n.publish_time.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
-        {% for t in n.related_tickers %}<span class="px-1 bg-zinc-800 text-amber-300 rounded font-mono text-xs">{{ t }}</span>{% endfor %}
+        {% for t in n.related_tickers %}<a href="/companies/{{ t }}" class="px-1.5 py-0.5 bg-zinc-800 hover:bg-zinc-700 rounded font-mono text-xs" style="color: var(--accent)">{{ t }}</a>{% endfor %}
       </div>
-      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300">{{ n.title }}</a>
+      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-white">{{ n.title }}</a>
     </li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p class="text-zinc-500 text-sm">_yfinance news endpoint returned empty for this ticker (sometimes it's flaky; refresh)_</p>
-  {% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_暂无新闻_</p>{% endif %}
 </section>
 
-<!-- ========== Financials (with consensus next-Q row) ========== -->
-<section id="financials" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Quarterly financials (calendar-aligned) + 下季 consensus</h2>
+<!-- Financials -->
+<section id="financials" class="card rounded-xl p-5 mb-6">
+  <h2 class="text-lg font-semibold mb-3" style="color: var(--accent)">Quarterly financials + 下季 consensus</h2>
   {% if financials %}
+  <div class="overflow-x-auto">
   <table class="w-full text-sm">
     <thead><tr class="text-zinc-400 border-b border-zinc-800">
       <th class="text-left py-1 px-2">Period</th>
       <th class="text-left">End</th>
       <th class="text-right">Revenue</th>
-      <th class="text-right">Gross profit</th>
-      <th class="text-right">Op income</th>
-      <th class="text-right">Net income</th>
+      <th class="text-right">Gross</th>
+      <th class="text-right">OpInc</th>
+      <th class="text-right">NetInc</th>
       <th class="text-right">Capex</th>
       <th class="text-right">FCF</th>
     </tr></thead>
     <tbody>
-      {# 下季 consensus 期望放最上 (highlighted) #}
       {% set ncq = rev_consensus.get('nextQuarter') %}
       {% set ecq = eps_consensus.get('nextQuarter') %}
       {% if ncq or ecq %}
-      <tr class="border-b border-zinc-800 bg-amber-900/20">
-        <td class="py-1 px-2 font-mono text-amber-300">next Q (consensus)</td>
+      <tr class="border-b border-zinc-800" style="background: rgba(var(--accent-rgb,245,158,11),0.1)">
+        <td class="py-1 px-2 font-mono" style="color: var(--accent)">next Q ⌬</td>
         <td class="text-zinc-400 text-xs">{{ ncq.n_analysts if ncq else '—' }} analysts</td>
-        <td class="text-right text-amber-200">{% if ncq and ncq.avg_estimate %}{{ '%.2f'|format(ncq.avg_estimate / 1e9) }}B{% else %}—{% endif %}</td>
-        <td class="text-right text-zinc-500">—</td>
-        <td class="text-right text-zinc-500">—</td>
+        <td class="text-right font-bold" style="color: var(--accent)">{% if ncq and ncq.avg_estimate %}{{ '%.2f'|format(ncq.avg_estimate / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right text-zinc-600">—</td>
+        <td class="text-right text-zinc-600">—</td>
         <td class="text-right text-zinc-500" colspan="2">EPS: {% if ecq and ecq.avg_estimate %}${{ '%.2f'|format(ecq.avg_estimate) }}{% else %}—{% endif %}</td>
-        <td class="text-right text-amber-300 text-xs">{% if ncq and ncq.growth %}+{{ '%.0f'|format(ncq.growth * 100) }}% YoY{% else %}—{% endif %}</td>
+        <td class="text-right text-xs" style="color: var(--accent)">{% if ncq and ncq.growth %}+{{ '%.0f'|format(ncq.growth * 100) }}%{% else %}—{% endif %}</td>
       </tr>
       {% endif %}
       {% for r in financials %}
       {% set ni = r.net_income|float if r.net_income else 0 %}
       {% set op = r.operating_income|float if r.operating_income else 0 %}
       {% set divergent = (op != 0 and (ni - op)|abs > op|abs * 0.5) %}
-      <tr class="border-b border-zinc-900 {% if divergent %}bg-yellow-900/20{% endif %}">
-        <td class="py-1 px-2 font-mono text-zinc-300">
-          {{ r.fiscal_period }}
-          {% if company.fiscal_year_end_month %}<span class="text-xs text-zinc-500">·FY 月{{ company.fiscal_year_end_month }} 终</span>{% endif %}
-        </td>
-        <td class="text-zinc-500">{{ r.period_end_date or '—' }}</td>
-        <td class="text-right">{% if r.revenue %}{{ company.reporting_currency or '$' }}{{ '%.2f'|format(r.revenue|float / 1e9) }}B{% else %}—{% endif %}</td>
+      <tr class="border-b border-zinc-900 {% if divergent %}bg-yellow-900/10{% endif %}">
+        <td class="py-1 px-2 font-mono text-zinc-300">{{ r.fiscal_period }}</td>
+        <td class="text-zinc-500 text-xs">{{ r.period_end_date or '—' }}</td>
+        <td class="text-right font-medium">{% if r.revenue %}{{ company.reporting_currency or '$' }}{{ '%.2f'|format(r.revenue|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.gross_profit %}{{ '%.2f'|format(r.gross_profit|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.operating_income %}{{ '%.2f'|format(r.operating_income|float / 1e9) }}B{% else %}—{% endif %}</td>
-        <td class="text-right" {% if divergent %}title="净利与营业利润差异 > 50% 营业利润, 大概率含一次性 / 非经常项"{% endif %}>
+        <td class="text-right" {% if divergent %}title="净利与营业利润差异 > 50%, 大概率含一次性项"{% endif %}>
           {% if r.net_income %}{{ '%.2f'|format(r.net_income|float / 1e9) }}B{% if divergent %} <span class="text-yellow-400 cursor-help">⚠</span>{% endif %}{% else %}—{% endif %}
         </td>
         <td class="text-right">{% if r.capex %}{{ '%.2f'|format(r.capex|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.free_cash_flow %}{{ '%.2f'|format(r.free_cash_flow|float / 1e9) }}B{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
-      {% set has_divergent = financials|selectattr("net_income")|selectattr("operating_income")|list|length > 0 %}
       {% if company.reporting_currency != 'USD' %}
-      <tr><td colspan="8" class="text-xs text-amber-400 px-2 py-1 bg-zinc-950">⚠ 该公司报告币种 = {{ company.reporting_currency }}, 表中数字为原币种 (非 USD)</td></tr>
+      <tr><td colspan="8" class="text-xs text-amber-400 px-2 py-2 bg-zinc-950/50">⚠ 报告币种 = {{ company.reporting_currency }}, 数字为原币种</td></tr>
       {% endif %}
     </tbody>
   </table>
-  {% else %}<p class="text-zinc-500">_no financial data — run `equity ingest --ticker {{ ticker }}`_</p>{% endif %}
+  </div>
+  {% else %}<p class="text-zinc-500">_run `equity ingest --ticker {{ ticker }}`_</p>{% endif %}
 </section>
 
-<!-- Theses / Analyst notes / Filings (existing) -->
-<section id="theses" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Active theses ({{ theses|length }})</h2>
+<!-- Theses -->
+<section id="theses" class="card rounded-xl p-5 mb-6">
+  <h2 class="text-lg font-semibold mb-3" style="color: var(--accent)">Active theses ({{ theses|length }})</h2>
   {% if theses %}
   <div class="space-y-3">
     {% for t in theses %}
-    <div class="border-l-2 border-amber-500 pl-3">
+    <div class="border-l-2 pl-3" style="border-color: var(--accent)">
       <div class="flex items-center gap-2 text-sm">
         <span class="font-mono text-zinc-500">#{{ t.thesis_id }}</span>
         <span class="text-xs px-2 py-0.5 rounded
-          {% if t.thesis_type == 'bull' %}bg-green-900 text-green-300
-          {% elif t.thesis_type == 'bear' %}bg-red-900 text-red-300
+          {% if t.thesis_type == 'bull' %}bg-green-900/60 text-green-300
+          {% elif t.thesis_type == 'bear' %}bg-red-900/60 text-red-300
           {% else %}bg-zinc-800 text-zinc-300{% endif %}">{{ t.thesis_type }}</span>
         <span class="text-xs px-2 py-0.5 rounded
-          {% if t.current_status == 'active' %}bg-green-900 text-green-300
+          {% if t.current_status == 'active' %}bg-green-900/60 text-green-300
           {% else %}bg-zinc-800 text-zinc-400{% endif %}">{{ t.current_status }}</span>
         <span class="text-zinc-500 text-xs">written {{ t.written_date }} · last review {{ t.last_review_date or 'never' }}</span>
       </div>
@@ -281,15 +320,16 @@
     </div>
     {% endfor %}
   </div>
-  {% else %}<p class="text-zinc-500 text-sm">_no theses for this ticker_</p>{% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_无 thesis_</p>{% endif %}
 </section>
 
-<section id="analyst" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent vault analyst notes ({{ analyst_notes|length }})</h2>
+<!-- Analyst notes -->
+<section id="analyst" class="card rounded-xl p-5 mb-6">
+  <h2 class="text-lg font-semibold mb-3" style="color: var(--accent)">Vault analyst notes ({{ analyst_notes|length }})</h2>
   {% if analyst_notes %}
   <ul class="space-y-2 text-sm">
     {% for n in analyst_notes %}
-    <li class="border-l-2 pl-3
+    <li class="border-l-2 pl-3 py-1
       {% if n.sentiment == 'bull' %}border-green-500
       {% elif n.sentiment == 'bear' %}border-red-500
       {% elif n.sentiment == 'mixed' %}border-yellow-500
@@ -297,9 +337,9 @@
       <div class="flex items-center gap-2 text-xs text-zinc-400">
         <span>{{ n.publish_date or '—' }}</span>
         <span class="px-1.5 py-0.5 rounded text-xs
-          {% if n.sentiment == 'bull' %}bg-green-900 text-green-300
-          {% elif n.sentiment == 'bear' %}bg-red-900 text-red-300
-          {% elif n.sentiment == 'mixed' %}bg-yellow-900 text-yellow-300
+          {% if n.sentiment == 'bull' %}bg-green-900/60 text-green-300
+          {% elif n.sentiment == 'bear' %}bg-red-900/60 text-red-300
+          {% elif n.sentiment == 'mixed' %}bg-yellow-900/60 text-yellow-300
           {% else %}bg-zinc-800{% endif %}">{{ n.sentiment or '—' }}</span>
         <a href="{{ n.url }}" target="_blank" class="text-blue-400 hover:underline ml-auto text-xs">原文 ↗</a>
       </div>
@@ -308,11 +348,12 @@
     </li>
     {% endfor %}
   </ul>
-  {% else %}<p class="text-zinc-500 text-sm">_no vault analyst notes — run `equity analyst-pull` then process queue_</p>{% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_run `equity analyst-pull` then process queue_</p>{% endif %}
 </section>
 
-<section id="filings" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent filings ({{ recent_filings|length }})</h2>
+<!-- Filings -->
+<section id="filings" class="card rounded-xl p-5 mb-6">
+  <h2 class="text-lg font-semibold mb-3" style="color: var(--accent)">Recent filings ({{ recent_filings|length }})</h2>
   <table class="w-full text-sm">
     <thead><tr class="text-zinc-400 border-b border-zinc-800">
       <th class="text-left py-1">Date</th><th class="text-left">Form</th><th class="text-left">Period</th>
@@ -323,8 +364,8 @@
       <tr class="border-b border-zinc-900">
         <td class="py-1 text-zinc-400">{{ f.filing_date }}</td>
         <td>{{ f.form_type }}</td>
-        <td class="text-zinc-500">{{ f.period_of_report or '—' }}</td>
-        <td class="text-center">{% if f.indexed_in_vector %}<span class="text-green-400">✓</span>{% else %}—{% endif %}</td>
+        <td class="text-zinc-500 text-xs">{{ f.period_of_report or '—' }}</td>
+        <td class="text-center">{% if f.indexed_in_vector %}<span class="text-green-400">✓</span>{% else %}<span class="text-zinc-600">—</span>{% endif %}</td>
         <td class="text-xs"><a href="{{ f.url }}" target="_blank" class="text-blue-400 hover:underline">{{ f.url.split('/')[-1] }}</a></td>
       </tr>
       {% endfor %}
@@ -332,17 +373,61 @@
   </table>
 </section>
 
-<section id="brief" class="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Coverage Brief
-    <span class="text-xs text-zinc-500 ml-2 font-normal">vault/companies/{{ ticker }}.md</span>
-  </h2>
+<!-- Brief -->
+<section id="brief" class="card rounded-xl p-6">
+  <div class="flex items-baseline gap-3 mb-3">
+    <h2 class="text-lg font-semibold" style="color: var(--accent)">Coverage Brief</h2>
+    <span class="text-xs text-zinc-500 font-mono">vault/companies/{{ ticker }}.md</span>
+  </div>
   {% if has_brief %}
-  <article class="prose">
-    {{ brief_html | safe }}
-  </article>
+  <article class="prose">{{ brief_html | safe }}</article>
   {% else %}
-  <p class="text-zinc-500">_no brief yet — run `equity new-company --ticker {{ ticker }}` then process the prompt file_</p>
+  <p class="text-zinc-500">_run `equity new-company --ticker {{ ticker }}` then process the prompt file_</p>
   {% endif %}
 </section>
+
+</div>
+
+<!-- Chart.js sparklines -->
+<script>
+const TREND = {{ trend_data | tojson }};
+const ACCENT = getComputedStyle(document.querySelector('[class*="sector-"]')).getPropertyValue('--accent') || '#f59e0b';
+
+function makeChart(canvasId, dataKey, label, color) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  const data = TREND[dataKey] || [];
+  if (!data.some(v => v !== null)) {
+    ctx.parentElement.innerHTML += '<div class="text-xs text-zinc-600">_no data_</div>';
+    return;
+  }
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: TREND.labels,
+      datasets: [{
+        label: label,
+        data: data,
+        backgroundColor: color + '40',
+        borderColor: color,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        x: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: 'rgba(63,63,70,0.3)' } }
+      }
+    }
+  });
+}
+makeChart('rev-chart', 'revenue', 'Revenue', ACCENT.trim());
+makeChart('op-chart', 'operating_income', 'Op Income', ACCENT.trim());
+makeChart('capex-chart', 'capex', 'Capex', ACCENT.trim());
+</script>
 
 {% endblock %}
