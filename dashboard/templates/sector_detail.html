@@ -71,13 +71,25 @@
   </div>
   <ul class="space-y-2 text-sm">
     {% for n in news %}
-    <li class="border-l-2 border-zinc-700 pl-3 hover:border-amber-500">
+    {% set band = n.priority_band if n.priority_band else 'low' %}
+    <li class="border-l-2 pl-3 py-1.5 hover:bg-zinc-800/30 transition-colors
+      {% if band == 'high' %}border-red-500
+      {% elif band == 'medium' %}border-yellow-500
+      {% else %}border-zinc-700{% endif %}">
       <div class="flex items-center gap-2 text-xs text-zinc-500">
+        {% if n.priority_score is not none %}
+        {% set sigs = (n.priority_signals or [])|map(attribute='signal')|list|join(' · ') %}
+        <span class="px-1.5 py-0.5 rounded text-xs font-mono font-bold cursor-help
+          {% if band == 'high' %}bg-red-900/60 text-red-300
+          {% elif band == 'medium' %}bg-yellow-900/40 text-yellow-300
+          {% else %}bg-zinc-800 text-zinc-500{% endif %}"
+          title="{{ sigs or 'no signals' }}">{{ n.priority_score }}</span>
+        {% endif %}
         <span>{{ n.publisher or 'unknown' }}</span>
         {% if n.publish_time %}<span>· {{ n.publish_time.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
         {% for t in n.related_tickers %}<a href="/companies/{{ t }}" class="px-1 bg-zinc-800 text-amber-300 rounded font-mono text-xs hover:bg-zinc-700">{{ t }}</a>{% endfor %}
       </div>
-      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300">{{ n.title }}</a>
+      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300 {% if band == 'high' %}font-semibold{% endif %}">{{ n.title }}</a>
     </li>
     {% endfor %}
   </ul>

@@ -30,6 +30,37 @@
 
 <h1 class="text-2xl font-bold mb-4">Today <span class="text-zinc-500 text-sm font-normal">· {{ today }}</span></h1>
 
+{% if top_news %}
+<section class="card rounded-xl p-5 mb-6">
+  <div class="flex items-baseline gap-3 mb-3">
+    <h2 class="text-lg font-semibold text-amber-300">📌 高优先级新闻</h2>
+    <span class="text-xs text-zinc-500">最近 7 天 · score ≥ 50 · {{ top_news|length }} 条</span>
+  </div>
+  <ul class="space-y-2 text-sm">
+    {% for n in top_news %}
+    {% set band = n.priority_band if n.priority_band else 'medium' %}
+    <li class="border-l-2 pl-3 py-1.5 hover:bg-zinc-800/30 transition-colors
+      {% if band == 'high' %}border-red-500
+      {% elif band == 'medium' %}border-yellow-500
+      {% else %}border-zinc-700{% endif %}">
+      <div class="flex items-center gap-2 text-xs text-zinc-500">
+        {% set sigs = (n.priority_signals or [])|map(attribute='signal')|list|join(' · ') %}
+        <span class="px-1.5 py-0.5 rounded text-xs font-mono font-bold cursor-help
+          {% if band == 'high' %}bg-red-900/60 text-red-300
+          {% elif band == 'medium' %}bg-yellow-900/40 text-yellow-300
+          {% else %}bg-zinc-800 text-zinc-500{% endif %}"
+          title="{{ sigs or 'no signals' }}">{{ n.priority_score }}</span>
+        <span>{{ n.publisher or 'unknown' }}</span>
+        {% if n.publish_time %}<span>· {{ n.publish_time.strftime('%m-%d %H:%M') }}</span>{% endif %}
+        {% for t in n.related_tickers[:4] %}<a href="/companies/{{ t }}" class="px-1 bg-zinc-800 text-amber-300 rounded font-mono text-xs hover:bg-zinc-700">{{ t }}</a>{% endfor %}
+      </div>
+      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300 {% if band == 'high' %}font-semibold{% endif %}">{{ n.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
   <div class="card rounded-xl p-5">
     <h2 class="font-semibold mb-3 text-amber-300 flex items-center gap-2">

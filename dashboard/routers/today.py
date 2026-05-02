@@ -107,6 +107,21 @@ def today_page(request: Request) -> HTMLResponse:
             ],
         }
 
+    # Top priority news (last 7 days, score >= 50)
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT title, publisher, publish_time, url, related_tickers,
+                   priority_score, priority_band, priority_signals
+            FROM news
+            WHERE COALESCE(publish_time, NOW()) >= NOW() - INTERVAL '7 days'
+              AND priority_score >= 50
+            ORDER BY priority_score DESC, publish_time DESC NULLS LAST
+            LIMIT 12
+            """
+        )
+        top_news = cur.fetchall()
+
     return templates.TemplateResponse(
         request, "today.html",
         {
@@ -117,5 +132,6 @@ def today_page(request: Request) -> HTMLResponse:
             "recent_reviews": recent_reviews,
             "macro_top": macro_top,
             "hyperscaler_capex": hyperscaler_capex,
+            "top_news": top_news,
         },
     )

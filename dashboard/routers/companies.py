@@ -165,9 +165,10 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT title, publisher, publish_time, url, related_tickers
+            SELECT title, publisher, publish_time, url, related_tickers,
+                   priority_score, priority_band, priority_signals
             FROM news WHERE %s = ANY(related_tickers)
-            ORDER BY publish_time DESC NULLS LAST LIMIT 12
+            ORDER BY priority_score DESC NULLS LAST, publish_time DESC NULLS LAST LIMIT 15
             """,
             (ticker,),
         )

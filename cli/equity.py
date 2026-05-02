@@ -242,7 +242,7 @@ def news_pull_cmd(
     ticker: str = typer.Option("", "--ticker", "-t", help="单个 ticker; 留空则拉所有 companies"),
     limit: int = typer.Option(15, "--limit", "-n"),
 ) -> None:
-    """从 yfinance 拉新闻 → news 表 (按 url 去重)."""
+    """从 yfinance 拉新闻 → news 表 (按 url 去重 + 优先级打分)."""
     from ingestion.news.yfinance_news import pull_all_companies, pull_for_ticker
 
     if ticker:
@@ -250,6 +250,15 @@ def news_pull_cmd(
         console.print(f"[green]✓ {ticker}: {n} new news rows[/green]")
     else:
         pull_all_companies()
+
+
+@app.command("news-rescore")
+def news_rescore_cmd() -> None:
+    """重算所有 news 的 priority_score (scoring 算法升级后批量回填)."""
+    from ingestion.news.yfinance_news import rescore_all
+
+    n = rescore_all()
+    console.print(f"[green]✓ rescored {n} news rows[/green]")
 
 
 @app.command("apply")
