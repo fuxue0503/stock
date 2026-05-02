@@ -38,7 +38,10 @@ def _load_macro_indicators() -> list[tuple[str, dict]]:
 
 
 def _series_change(series_id: str, days: int = 7) -> dict:
-    """返回该 series 最近一周变化."""
+    """返回该 series 最近 N 天变化. 用 timedelta 参数化避免 INTERVAL 字符串拼接."""
+    from datetime import timedelta
+
+    delta = timedelta(days=days)
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
@@ -48,7 +51,7 @@ def _series_change(series_id: str, days: int = 7) -> dict:
             ),
             prior AS (
                 SELECT obs_value, obs_date FROM macro_observations
-                WHERE series_id = %s AND obs_date <= (SELECT obs_date FROM latest) - INTERVAL '%s days'
+                WHERE series_id = %s AND obs_date <= (SELECT obs_date FROM latest) - %s::interval
                 ORDER BY obs_date DESC LIMIT 1
             )
             SELECT (SELECT obs_value FROM latest)::float8 AS latest,
@@ -56,7 +59,7 @@ def _series_change(series_id: str, days: int = 7) -> dict:
                    (SELECT obs_value FROM prior)::float8 AS prior,
                    (SELECT obs_date  FROM prior)        AS prior_date
             """,
-            (series_id, series_id, days),
+            (series_id, series_id, delta),
         )
         r = cur.fetchone() or {}
     return r

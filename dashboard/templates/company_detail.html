@@ -231,17 +231,29 @@
       </tr>
       {% endif %}
       {% for r in financials %}
-      <tr class="border-b border-zinc-900">
-        <td class="py-1 px-2 font-mono text-zinc-300">{{ r.fiscal_period }}</td>
+      {% set ni = r.net_income|float if r.net_income else 0 %}
+      {% set op = r.operating_income|float if r.operating_income else 0 %}
+      {% set divergent = (op != 0 and (ni - op)|abs > op|abs * 0.5) %}
+      <tr class="border-b border-zinc-900 {% if divergent %}bg-yellow-900/20{% endif %}">
+        <td class="py-1 px-2 font-mono text-zinc-300">
+          {{ r.fiscal_period }}
+          {% if company.fiscal_year_end_month %}<span class="text-xs text-zinc-500">·FY 月{{ company.fiscal_year_end_month }} 终</span>{% endif %}
+        </td>
         <td class="text-zinc-500">{{ r.period_end_date or '—' }}</td>
-        <td class="text-right">{% if r.revenue %}{{ '%.2f'|format(r.revenue|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.revenue %}{{ company.reporting_currency or '$' }}{{ '%.2f'|format(r.revenue|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.gross_profit %}{{ '%.2f'|format(r.gross_profit|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.operating_income %}{{ '%.2f'|format(r.operating_income|float / 1e9) }}B{% else %}—{% endif %}</td>
-        <td class="text-right">{% if r.net_income %}{{ '%.2f'|format(r.net_income|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right" {% if divergent %}title="净利与营业利润差异 > 50% 营业利润, 大概率含一次性 / 非经常项"{% endif %}>
+          {% if r.net_income %}{{ '%.2f'|format(r.net_income|float / 1e9) }}B{% if divergent %} <span class="text-yellow-400 cursor-help">⚠</span>{% endif %}{% else %}—{% endif %}
+        </td>
         <td class="text-right">{% if r.capex %}{{ '%.2f'|format(r.capex|float / 1e9) }}B{% else %}—{% endif %}</td>
         <td class="text-right">{% if r.free_cash_flow %}{{ '%.2f'|format(r.free_cash_flow|float / 1e9) }}B{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
+      {% set has_divergent = financials|selectattr("net_income")|selectattr("operating_income")|list|length > 0 %}
+      {% if company.reporting_currency != 'USD' %}
+      <tr><td colspan="8" class="text-xs text-amber-400 px-2 py-1 bg-zinc-950">⚠ 该公司报告币种 = {{ company.reporting_currency }}, 表中数字为原币种 (非 USD)</td></tr>
+      {% endif %}
     </tbody>
   </table>
   {% else %}<p class="text-zinc-500">_no financial data — run `equity ingest --ticker {{ ticker }}`_</p>{% endif %}

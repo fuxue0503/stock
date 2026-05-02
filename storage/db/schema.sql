@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS companies (
     listed_date DATE,
     delisted_date DATE,
     primary_exchange VARCHAR(10),
+    reporting_currency VARCHAR(3) DEFAULT 'USD',  -- TSM=TWD, ASML=EUR 等外国发行人
+    fiscal_year_end_month INT,                     -- 1-12; NULL = calendar year (Dec)
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
