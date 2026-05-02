@@ -183,4 +183,132 @@ def extract_quarterly(company_facts: dict[str, Any]) -> list[QuarterlyFact]:
             setattr(derived, field, float(annual_v["val"]) - q1_v - q2_v - q3_v)
         facts_out[q4_frame] = derived
 
+    # 派生 Q2/Q3 cash flow (capex / operating_cash_flow) 用 YTD-diff 法.
+    # 这两个字段在 10-Q 通常以 YTD 累计披露 (start=fy_start, end=quarter_end), 没 framed CY*Q*.
+    # 单 Q2 = YTD-Q2 - Q1; 单 Q3 = YTD-Q3 - YTD-Q2.
+    cashflow_fields = ("capex", "operating_cash_flow")
+    for field in cashflow_fields:
+        derived_quarters = _derive_quarterly_from_ytd(us_gaap, TAG_CANDIDATES[field])
+        for cy_period, val in derived_quarters.items():
+            if cy_period in facts_out and getattr(facts_out[cy_period], field) is not None:
+                continue  # 已有 framed 数据, 不覆盖
+            if cy_period not in facts_out:
+                # 派生的 cash flow 落在不存在的 frame 上 (income 字段未填), 创建占位 fact
+                # 这种情况下 period_end_date / filing_date 用 sample 的
+                facts_out[cy_period] = QuarterlyFact(
+                    fiscal_period=cy_period,
+                    period_end_date="",
+                    filing_date="",
+                    form="10-Q (cashflow derived)",
+                )
+            setattr(facts_out[cy_period], field, val)
+
     return sorted(facts_out.values(), key=lambda f: f.fiscal_period)
+
+
+def _derive_quarterly_from_ytd(
+    us_gaap: dict[str, Any], candidate_tags: list[str]
+) -> dict[str, float]:
+    """从 10-Q YTD 累计 facts 派生单季度 cash flow.
+
+    每份 10-Q 同时报告本期 + 上期 facts (用作 YoY 对比), 所以 (fy, fp) 对一个 end 值会
+    出现多次. 我们按 `(fp, end)` 去重并保留**最早 filed** 的版本 (= 原始报告).
+
+    Q1 是单季度, Q2/Q3 是 YTD 累计. 派生:
+      单 Q2 = YTD-Q2 - Q1
+      单 Q3 = YTD-Q3 - YTD-Q2
+
+    Calendar period 映射:
+      Q1 直接用其 framed CY*Q1 (如有);
+      若 Q1 framed CY2024Q1, 则同 fiscal year 的 Q2 派生 → CY2024Q2, Q3 → CY2024Q3.
+    没有 framed Q1 锚点的 fiscal year, 用 end 月份/3 启发式映射.
+    """
+    # (fp, end) -> earliest-filed fact
+    by_fp_end: dict[tuple[str, str], dict[str, Any]] = {}
+    # framed Q1 anchor: end -> framed CY*Q* (用 end 而不是 fy 作 key, 跨多个 10-Q 的同一 Q1)
+    framed_q1_by_end: dict[str, str] = {}
+
+    for tag in candidate_tags:
+        if tag not in us_gaap:
+            continue
+        usd_facts = us_gaap[tag].get("units", {}).get("USD", [])
+        for f in usd_facts:
+            if f.get("form") != "10-Q":
+                continue
+            fp = f.get("fp")
+            end = f.get("end")
+            if fp not in {"Q1", "Q2", "Q3"} or not end:
+                continue
+            key = (fp, end)
+            existing = by_fp_end.get(key)
+            if existing is None or f.get("filed", "9999") < existing.get("filed", "9999"):
+                by_fp_end[key] = f
+            if fp == "Q1" and f.get("frame", "").startswith("CY"):
+                framed_q1_by_end.setdefault(end, f["frame"])
+
+    # 按 fiscal year 分组. 用 Q1 的 end 找它对应的 (Q2 end, Q3 end).
+    # NVDA fy=2025: Q1 end=2024-04-28, Q2 end=2024-07-28 (~3 mo later), Q3 end=2024-10-27 (~6 mo)
+    q1_ends = sorted(end for (fp, end) in by_fp_end if fp == "Q1")
+
+    result: dict[str, float] = {}
+    for q1_end in q1_ends:
+        q1_fact = by_fp_end[("Q1", q1_end)]
+
+        # 找接下来 60-130 天内的 Q2 end (同一 fiscal year)
+        q2_end = None
+        for fp, end in by_fp_end:
+            if fp != "Q2":
+                continue
+            from datetime import date
+            d1 = date.fromisoformat(q1_end)
+            d2 = date.fromisoformat(end)
+            if 60 <= (d2 - d1).days <= 130:
+                q2_end = end
+                break
+        q2_fact = by_fp_end.get(("Q2", q2_end)) if q2_end else None
+
+        # Q3 end = Q1 end + 6 months 左右
+        q3_end = None
+        for fp, end in by_fp_end:
+            if fp != "Q3":
+                continue
+            from datetime import date
+            d1 = date.fromisoformat(q1_end)
+            d3 = date.fromisoformat(end)
+            if 150 <= (d3 - d1).days <= 220:
+                q3_end = end
+                break
+        q3_fact = by_fp_end.get(("Q3", q3_end)) if q3_end else None
+
+        # Calendar period 锚点
+        anchor = framed_q1_by_end.get(q1_end)
+        if anchor:
+            m = _QUARTER_RE.match(anchor)
+            if m:
+                cy_year = int(m.group(1))
+                cy_q = int(m.group(2))
+            else:
+                continue
+        else:
+            # 启发式: q1_end 月 → quarter
+            from datetime import date
+            d = date.fromisoformat(q1_end)
+            cy_year = d.year
+            cy_q = (d.month - 1) // 3 + 1
+
+        # Q1 单季 (直接)
+        result[f"CY{cy_year}Q{cy_q}"] = float(q1_fact["val"])
+        # Q2 单季 = YTD-Q2 - Q1
+        if q2_fact:
+            single_q2 = float(q2_fact["val"]) - float(q1_fact["val"])
+            q2_cy = ((cy_q - 1 + 1) % 4) + 1
+            q2_year = cy_year + (1 if cy_q >= 4 else 0)
+            result[f"CY{q2_year}Q{q2_cy}"] = single_q2
+        # Q3 单季 = YTD-Q3 - YTD-Q2
+        if q2_fact and q3_fact:
+            single_q3 = float(q3_fact["val"]) - float(q2_fact["val"])
+            q3_cy = ((cy_q - 1 + 2) % 4) + 1
+            q3_year = cy_year + (1 if cy_q >= 3 else 0)
+            result[f"CY{q3_year}Q{q3_cy}"] = single_q3
+
+    return result
