@@ -22,7 +22,7 @@
   <tbody>
   {% for r in rows %}
   <tr class="border-b border-zinc-900 hover:bg-zinc-800/30">
-    <td class="py-2 px-3 font-mono text-amber-300">{{ r.ticker }}</td>
+    <td class="py-2 px-3 font-mono"><a href="/companies/{{ r.ticker }}" class="text-amber-300 hover:text-amber-200">{{ r.ticker }}</a></td>
     <td>{{ r.name }}</td>
     <td class="text-zinc-400 text-xs">{{ r.sector_custom or '—' }}</td>
     <td class="text-right text-zinc-300">{% if r.market_cap_usd %}${{ '%.1f'|format(r.market_cap_usd|float / 1e9) }}B{% else %}—{% endif %}</td>

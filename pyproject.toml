@@ -55,6 +55,10 @@ dependencies = [
 
     # PDF / docs
     "pymupdf>=1.24",
+
+    # Markdown rendering (vault docs → HTML on dashboard)
+    "markdown>=3.6",
+    "pygments>=2.18",
 ]
 
 [project.optional-dependencies]

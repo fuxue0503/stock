@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from dashboard.routers import filings, macro, theses, today, watchlist
+from dashboard.routers import companies, filings, macro, sectors, theses, today, watchlist
 from storage.settings import PROJECT_ROOT
 
 
@@ -24,6 +24,8 @@ app.mount(
 
 app.include_router(today.router)
 app.include_router(watchlist.router)
+app.include_router(companies.router)
+app.include_router(sectors.router)
 app.include_router(filings.router)
 app.include_router(macro.router)
 app.include_router(theses.router)

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sectors · Equity Research{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-2 text-amber-400">Sector Landscape</h1>
+<p class="text-sm text-zinc-500 mb-6">{{ sectors|length }} sectors covered · click for full landscape doc + cross-company compare</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+{% for s in sectors %}
+  <a href="/sectors/{{ s.id }}" class="block bg-zinc-900 border border-zinc-800 rounded-lg p-4 hover:bg-zinc-800/40 hover:border-amber-700 transition">
+    <div class="flex items-baseline gap-2 mb-2">
+      <h2 class="text-lg font-semibold text-amber-300">{{ s.name }}</h2>
+      <span class="text-sm text-zinc-400">{{ s.name_zh }}</span>
+      {% if s.has_doc %}<span class="text-xs text-green-400 ml-auto">✓ landscape doc</span>
+      {% else %}<span class="text-xs text-zinc-600 ml-auto">no doc</span>{% endif %}
+    </div>
+    <p class="text-sm text-zinc-400 mb-3 line-clamp-3">{{ s.description }}</p>
+    <div class="flex flex-wrap gap-1 mb-2">
+      {% for t in s.tier_1 %}
+      <span class="px-2 py-0.5 bg-amber-900 text-amber-200 rounded text-xs font-mono">{{ t }}</span>
+      {% endfor %}
+      {% for t in s.tier_2[:6] %}
+      <span class="px-2 py-0.5 bg-zinc-800 text-zinc-400 rounded text-xs font-mono">{{ t }}</span>
+      {% endfor %}
+      {% if s.tier_2|length > 6 %}<span class="text-xs text-zinc-500">+{{ s.tier_2|length - 6 }}</span>{% endif %}
+    </div>
+    <div class="text-xs text-zinc-500">
+      <span class="text-zinc-400">KPIs:</span> {{ s.key_kpis|join(', ') }}
+    </div>
+  </a>
+{% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse
+
+from dashboard.markdown_render import render_markdown_file
+from dashboard.templating import templates
+from storage.db.connection import get_conn
+from storage.settings import PROJECT_ROOT
+
+router = APIRouter()
+
+
+@router.get("/companies", response_class=HTMLResponse)
+def companies_index(request: Request) -> HTMLResponse:
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT c.ticker, c.name, c.sector_custom, c.market_cap_usd,
+                   c.coverage_tier,
+                   (SELECT count(*) FROM theses WHERE ticker = c.ticker AND current_status='active') AS active_theses,
+                   (SELECT count(*) FROM filings WHERE ticker = c.ticker) AS n_filings,
+                   (SELECT count(*) FROM filings WHERE ticker = c.ticker AND indexed_in_vector) AS n_indexed
+            FROM companies c
+            ORDER BY c.coverage_tier NULLS LAST, c.market_cap_usd DESC NULLS LAST
+            """
+        )
+        rows = cur.fetchall()
+
+    enriched = []
+    for r in rows:
+        brief_path = PROJECT_ROOT / "vault" / "companies" / f"{r['ticker']}.md"
+        enriched.append({**r, "has_brief": brief_path.exists()})
+
+    return templates.TemplateResponse(
+        request, "companies_list.html",
+        {"today": date.today().isoformat(), "rows": enriched},
+    )
+
+
+@router.get("/companies/{ticker}", response_class=HTMLResponse)
+def company_detail(request: Request, ticker: str) -> HTMLResponse:
+    ticker = ticker.upper()
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM companies WHERE ticker = %s", (ticker,))
+        company = cur.fetchone()
+        if not company:
+            raise HTTPException(404, f"ticker {ticker} not in DB; run `equity ingest --ticker {ticker}`")
+
+        cur.execute(
+            """
+            SELECT fiscal_period, period_end_date, revenue, gross_profit,
+                   operating_income, net_income, capex, free_cash_flow
+            FROM financials_quarterly WHERE ticker = %s
+            ORDER BY fiscal_period DESC LIMIT 8
+            """,
+            (ticker,),
+        )
+        financials = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT thesis_id, thesis_type, thesis_text, current_status, written_date, last_review_date
+            FROM theses WHERE ticker = %s ORDER BY thesis_id
+            """,
+            (ticker,),
+        )
+        theses = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT note_id, title, publish_date, sentiment, summary, url
+            FROM analyst_notes
+            WHERE %s = ANY(tickers_mentioned) AND summary IS NOT NULL
+            ORDER BY publish_date DESC NULLS LAST LIMIT 10
+            """,
+            (ticker,),
+        )
+        analyst_notes = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT filing_id, form_type, filing_date, period_of_report, url, indexed_in_vector
+            FROM filings WHERE ticker = %s ORDER BY filing_date DESC LIMIT 10
+            """,
+            (ticker,),
+        )
+        recent_filings = cur.fetchall()
+
+    brief_path = PROJECT_ROOT / "vault" / "companies" / f"{ticker}.md"
+    meta, brief_html = render_markdown_file(brief_path)
+
+    return templates.TemplateResponse(
+        request, "company_detail.html",
+        {
+            "today": date.today().isoformat(),
+            "ticker": ticker,
+            "company": company,
+            "financials": financials,
+            "theses": theses,
+            "analyst_notes": analyst_notes,
+            "recent_filings": recent_filings,
+            "brief_meta": meta,
+            "brief_html": brief_html,
+            "has_brief": brief_path.exists(),
+        },
+    )

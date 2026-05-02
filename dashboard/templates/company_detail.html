@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ ticker }} · Company Brief{% endblock %}
+{% block content %}
+
+{% include "_markdown_styles.html" %}
+
+<div class="flex flex-wrap items-baseline gap-4 mb-6">
+  <h1 class="text-3xl font-bold text-amber-400 font-mono">{{ ticker }}</h1>
+  <span class="text-xl text-zinc-300">{{ company.name }}</span>
+  <span class="text-sm text-zinc-500">CIK {{ company.cik }}</span>
+  {% if company.market_cap_usd %}
+  <span class="ml-auto text-zinc-300">市值 <span class="text-amber-300 font-semibold">${{ '%.1f'|format(company.market_cap_usd|float / 1e9) }}B</span></span>
+  {% endif %}
+</div>
+
+<nav class="flex gap-3 text-sm mb-6 border-b border-zinc-800 pb-2">
+  <a href="#brief" class="text-amber-300 hover:text-amber-200">Brief</a>
+  <a href="#financials" class="text-amber-300 hover:text-amber-200">Financials</a>
+  <a href="#theses" class="text-amber-300 hover:text-amber-200">Theses</a>
+  <a href="#analyst" class="text-amber-300 hover:text-amber-200">Analyst notes</a>
+  <a href="#filings" class="text-amber-300 hover:text-amber-200">Filings</a>
+  <a href="/filings" class="ml-auto text-blue-400 hover:underline">→ RAG search this ticker</a>
+</nav>
+
+<section id="financials" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Quarterly financials (calendar-aligned)</h2>
+  {% if financials %}
+  <table class="w-full text-sm">
+    <thead><tr class="text-zinc-400 border-b border-zinc-800">
+      <th class="text-left py-1 px-2">Period</th>
+      <th class="text-left">End</th>
+      <th class="text-right">Revenue</th>
+      <th class="text-right">Gross profit</th>
+      <th class="text-right">Op income</th>
+      <th class="text-right">Net income</th>
+      <th class="text-right">Capex</th>
+      <th class="text-right">FCF</th>
+    </tr></thead>
+    <tbody>
+      {% for r in financials %}
+      <tr class="border-b border-zinc-900">
+        <td class="py-1 px-2 font-mono text-zinc-300">{{ r.fiscal_period }}</td>
+        <td class="text-zinc-500">{{ r.period_end_date or '—' }}</td>
+        <td class="text-right">{% if r.revenue %}{{ '%.2f'|format(r.revenue|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.gross_profit %}{{ '%.2f'|format(r.gross_profit|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.operating_income %}{{ '%.2f'|format(r.operating_income|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.net_income %}{{ '%.2f'|format(r.net_income|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.capex %}{{ '%.2f'|format(r.capex|float / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right">{% if r.free_cash_flow %}{{ '%.2f'|format(r.free_cash_flow|float / 1e9) }}B{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="text-zinc-500">_no financial data — run `equity ingest --ticker {{ ticker }}`_</p>{% endif %}
+</section>
+
+<section id="theses" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Active theses ({{ theses|length }})</h2>
+  {% if theses %}
+  <div class="space-y-3">
+    {% for t in theses %}
+    <div class="border-l-2 border-amber-500 pl-3">
+      <div class="flex items-center gap-2 text-sm">
+        <span class="font-mono text-zinc-500">#{{ t.thesis_id }}</span>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if t.thesis_type == 'bull' %}bg-green-900 text-green-300
+          {% elif t.thesis_type == 'bear' %}bg-red-900 text-red-300
+          {% else %}bg-zinc-800 text-zinc-300{% endif %}">{{ t.thesis_type }}</span>
+        <span class="text-xs px-2 py-0.5 rounded
+          {% if t.current_status == 'active' %}bg-green-900 text-green-300
+          {% else %}bg-zinc-800 text-zinc-400{% endif %}">{{ t.current_status }}</span>
+        <span class="text-zinc-500 text-xs">written {{ t.written_date }} · last review {{ t.last_review_date or 'never' }}</span>
+      </div>
+      <p class="text-sm text-zinc-300 mt-1">{{ t.thesis_text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="text-zinc-500 text-sm">_no theses for this ticker — write one in the brief §10 then `equity thesis add --from ...`_</p>{% endif %}
+</section>
+
+<section id="analyst" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent analyst notes ({{ analyst_notes|length }})</h2>
+  {% if analyst_notes %}
+  <ul class="space-y-2 text-sm">
+    {% for n in analyst_notes %}
+    <li class="border-l-2 pl-3
+      {% if n.sentiment == 'bull' %}border-green-500
+      {% elif n.sentiment == 'bear' %}border-red-500
+      {% elif n.sentiment == 'mixed' %}border-yellow-500
+      {% else %}border-zinc-600{% endif %}">
+      <div class="flex items-center gap-2 text-xs text-zinc-400">
+        <span>{{ n.publish_date or '—' }}</span>
+        <span class="px-1.5 py-0.5 rounded text-xs
+          {% if n.sentiment == 'bull' %}bg-green-900 text-green-300
+          {% elif n.sentiment == 'bear' %}bg-red-900 text-red-300
+          {% elif n.sentiment == 'mixed' %}bg-yellow-900 text-yellow-300
+          {% else %}bg-zinc-800{% endif %}">{{ n.sentiment or '—' }}</span>
+        <a href="{{ n.url }}" target="_blank" class="text-blue-400 hover:underline ml-auto text-xs">原文 ↗</a>
+      </div>
+      <div class="text-zinc-200 font-medium">{{ n.title }}</div>
+      <div class="text-zinc-400 text-xs mt-1 line-clamp-2">{{ n.summary }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="text-zinc-500 text-sm">_no analyst notes — run `equity analyst-pull` then process queue_</p>{% endif %}
+</section>
+
+<section id="filings" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent filings ({{ recent_filings|length }})</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-zinc-400 border-b border-zinc-800">
+      <th class="text-left py-1">Date</th><th class="text-left">Form</th><th class="text-left">Period</th>
+      <th class="text-center">Indexed?</th><th class="text-left">URL</th>
+    </tr></thead>
+    <tbody>
+      {% for f in recent_filings %}
+      <tr class="border-b border-zinc-900">
+        <td class="py-1 text-zinc-400">{{ f.filing_date }}</td>
+        <td>{{ f.form_type }}</td>
+        <td class="text-zinc-500">{{ f.period_of_report or '—' }}</td>
+        <td class="text-center">{% if f.indexed_in_vector %}<span class="text-green-400">✓</span>{% else %}—{% endif %}</td>
+        <td class="text-xs"><a href="{{ f.url }}" target="_blank" class="text-blue-400 hover:underline">{{ f.url.split('/')[-1] }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="brief" class="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Coverage Brief
+    <span class="text-xs text-zinc-500 ml-2 font-normal">vault/companies/{{ ticker }}.md</span>
+  </h2>
+  {% if has_brief %}
+  <article class="prose">
+    {{ brief_html | safe }}
+  </article>
+  {% else %}
+  <p class="text-zinc-500">_no brief yet — run `equity new-company --ticker {{ ticker }}` then process the prompt file_</p>
+  {% endif %}
+</section>
+
+{% endblock %}
