@@ -78,7 +78,7 @@ def aggregate_and_store() -> int:
             n += 1
             console.print(
                 f"  {r['fiscal_period']} ({obs_date}): "
-                f"${r['total_capex']/1e9:,.1f}B"
+                f"${float(r['total_capex'])/1e9:,.1f}B"
             )
     console.print(f"[green]✓ {n} quarters aggregated into {sid}[/green]")
     return n

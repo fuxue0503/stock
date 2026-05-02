@@ -97,7 +97,7 @@ def _upsert_filings(ticker: str, submissions: dict[str, Any], cik: str, limit: i
         for form, acc, fdate, rdate, pdoc in zip(
             forms, accessions, filing_dates, report_dates, primary_docs, strict=False
         ):
-            if form not in {"10-K", "10-Q", "8-K", "DEF 14A"}:
+            if form not in {"10-K", "10-Q", "8-K", "DEF 14A", "20-F", "6-K"}:
                 continue
             acc_clean = acc.replace("-", "")
             url = (
