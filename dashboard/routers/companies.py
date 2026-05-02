@@ -1,16 +1,30 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import date
 
+import yaml
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from dashboard.markdown_render import render_markdown_file
 from dashboard.templating import templates
+from ingestion.financials.yfinance_extras import (
+    fetch_consensus,
+    fetch_news,
+    fetch_recommendation_summary,
+    fetch_revenue_consensus,
+)
 from storage.db.connection import get_conn
 from storage.settings import PROJECT_ROOT
 
 router = APIRouter()
+
+
+def _load_sectors_meta() -> dict:
+    return yaml.safe_load(
+        (PROJECT_ROOT / "config" / "sectors.yaml").read_text(encoding="utf-8")
+    )
 
 
 @router.get("/companies", response_class=HTMLResponse)
@@ -18,25 +32,68 @@ def companies_index(request: Request) -> HTMLResponse:
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT c.ticker, c.name, c.sector_custom, c.market_cap_usd,
-                   c.coverage_tier,
+            SELECT c.ticker, c.name, c.sector_custom, c.market_cap_usd, c.coverage_tier,
                    (SELECT count(*) FROM theses WHERE ticker = c.ticker AND current_status='active') AS active_theses,
                    (SELECT count(*) FROM filings WHERE ticker = c.ticker) AS n_filings,
                    (SELECT count(*) FROM filings WHERE ticker = c.ticker AND indexed_in_vector) AS n_indexed
             FROM companies c
-            ORDER BY c.coverage_tier NULLS LAST, c.market_cap_usd DESC NULLS LAST
+            ORDER BY c.market_cap_usd DESC NULLS LAST
             """
         )
         rows = cur.fetchall()
 
-    enriched = []
+    # Sector classification: 优先用 vault brief frontmatter (sub_sector)，回落到 universe.yaml 推断
+    universe = yaml.safe_load((PROJECT_ROOT / "config" / "universe.yaml").read_text(encoding="utf-8"))
+    sector_map: dict[str, str] = {}
+    for sec, lst in (universe.get("tier_1") or {}).items():
+        for c in lst:
+            sector_map[c["ticker"]] = sec
+    for sec, tickers in (universe.get("tier_2") or {}).items():
+        for t in tickers:
+            sector_map.setdefault(t, sec)
+
+    sectors_meta = _load_sectors_meta().get("sectors", {})
+    grouped: dict[str, list] = defaultdict(list)
+    unclassified: list = []
+
     for r in rows:
         brief_path = PROJECT_ROOT / "vault" / "companies" / f"{r['ticker']}.md"
-        enriched.append({**r, "has_brief": brief_path.exists()})
+        meta, _ = render_markdown_file(brief_path) if brief_path.exists() else ({}, "")
+        sector = meta.get("sub_sector") or sector_map.get(r["ticker"])
+        enriched = {**r, "has_brief": brief_path.exists(), "sector": sector}
+        if sector:
+            grouped[sector].append(enriched)
+        else:
+            unclassified.append(enriched)
+
+    sector_blocks = []
+    for sid in ["ai_models", "ai_apps", "ai_hardware", "power"]:
+        if sid not in grouped:
+            continue
+        meta = sectors_meta.get(sid, {})
+        sector_blocks.append({
+            "id": sid,
+            "name": meta.get("name", sid),
+            "name_zh": meta.get("name_zh", ""),
+            "rows": grouped[sid],
+        })
+    # 兜底：其他赛道
+    for sid, rows_ in grouped.items():
+        if sid in {"ai_models", "ai_apps", "ai_hardware", "power"}:
+            continue
+        sector_blocks.append({
+            "id": sid, "name": sid, "name_zh": "",
+            "rows": rows_,
+        })
 
     return templates.TemplateResponse(
         request, "companies_list.html",
-        {"today": date.today().isoformat(), "rows": enriched},
+        {
+            "today": date.today().isoformat(),
+            "sector_blocks": sector_blocks,
+            "unclassified": unclassified,
+            "total": len(rows),
+        },
     )
 
 
@@ -80,6 +137,18 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
         )
         analyst_notes = cur.fetchall()
 
+        # bull/bear sentiment 计数
+        cur.execute(
+            """
+            SELECT sentiment, count(*) AS n
+            FROM analyst_notes
+            WHERE %s = ANY(tickers_mentioned) AND summary IS NOT NULL
+            GROUP BY sentiment
+            """,
+            (ticker,),
+        )
+        sentiment_counts = {r["sentiment"]: r["n"] for r in cur.fetchall()}
+
         cur.execute(
             """
             SELECT filing_id, form_type, filing_date, period_of_report, url, indexed_in_vector
@@ -92,6 +161,12 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
     brief_path = PROJECT_ROOT / "vault" / "companies" / f"{ticker}.md"
     meta, brief_html = render_markdown_file(brief_path)
 
+    # Live yfinance: news + consensus + recommendations
+    news = fetch_news(ticker, limit=10)
+    eps_consensus = fetch_consensus(ticker)
+    rev_consensus = fetch_revenue_consensus(ticker)
+    reco = fetch_recommendation_summary(ticker)
+
     return templates.TemplateResponse(
         request, "company_detail.html",
         {
@@ -101,9 +176,14 @@ def company_detail(request: Request, ticker: str) -> HTMLResponse:
             "financials": financials,
             "theses": theses,
             "analyst_notes": analyst_notes,
+            "sentiment_counts": sentiment_counts,
             "recent_filings": recent_filings,
             "brief_meta": meta,
             "brief_html": brief_html,
             "has_brief": brief_path.exists(),
+            "news": news,
+            "eps_consensus": eps_consensus,
+            "rev_consensus": rev_consensus,
+            "reco": reco,
         },
     )

@@ -13,17 +13,196 @@
   {% endif %}
 </div>
 
-<nav class="flex gap-3 text-sm mb-6 border-b border-zinc-800 pb-2">
-  <a href="#brief" class="text-amber-300 hover:text-amber-200">Brief</a>
+<nav class="flex gap-3 text-sm mb-6 border-b border-zinc-800 pb-2 flex-wrap">
+  <a href="#consensus" class="text-amber-300 hover:text-amber-200">Consensus 预期</a>
+  <a href="#bullbear" class="text-amber-300 hover:text-amber-200">Bull/Bear 多空</a>
+  <a href="#news" class="text-amber-300 hover:text-amber-200">News</a>
   <a href="#financials" class="text-amber-300 hover:text-amber-200">Financials</a>
   <a href="#theses" class="text-amber-300 hover:text-amber-200">Theses</a>
   <a href="#analyst" class="text-amber-300 hover:text-amber-200">Analyst notes</a>
   <a href="#filings" class="text-amber-300 hover:text-amber-200">Filings</a>
-  <a href="/filings" class="ml-auto text-blue-400 hover:underline">→ RAG search this ticker</a>
+  <a href="#brief" class="text-amber-300 hover:text-amber-200">Brief</a>
 </nav>
 
+<!-- ========== Consensus 预期 ========== -->
+<section id="consensus" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <div class="flex items-baseline gap-2 mb-3">
+    <h2 class="text-lg font-semibold text-amber-300">下季 Consensus 预期 (yfinance)</h2>
+    <span class="text-xs text-zinc-500 ml-2">live</span>
+  </div>
+
+  {% if rev_consensus or eps_consensus %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Revenue -->
+    <div>
+      <h3 class="text-sm text-zinc-400 mb-2">Revenue ($B)</h3>
+      <table class="w-full text-sm">
+        <thead><tr class="text-zinc-500 border-b border-zinc-800 text-xs">
+          <th class="text-left py-1">Period</th>
+          <th class="text-right">Avg</th>
+          <th class="text-right">Range</th>
+          <th class="text-right">YoY</th>
+          <th class="text-right">N</th>
+        </tr></thead>
+        <tbody>
+        {% for k in ['currentQuarter','nextQuarter','currentYear','nextYear'] %}
+        {% set r = rev_consensus.get(k) %}
+        {% if r %}
+        <tr class="border-b border-zinc-900">
+          <td class="py-1 font-mono text-xs">{{ k }}</td>
+          <td class="text-right text-amber-200">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate / 1e9) }}{% else %}—{% endif %}</td>
+          <td class="text-right text-zinc-500 text-xs">{% if r.low and r.high %}{{ '%.1f'|format(r.low / 1e9) }} - {{ '%.1f'|format(r.high / 1e9) }}{% else %}—{% endif %}</td>
+          <td class="text-right text-xs">
+            {% if r.growth %}
+              {% if r.growth > 0 %}<span class="text-green-400">+{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% elif r.growth < 0 %}<span class="text-red-400">{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% else %}<span class="text-zinc-500">0</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-right text-zinc-500 text-xs">{{ r.n_analysts or '—' }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- EPS -->
+    <div>
+      <h3 class="text-sm text-zinc-400 mb-2">EPS ($)</h3>
+      <table class="w-full text-sm">
+        <thead><tr class="text-zinc-500 border-b border-zinc-800 text-xs">
+          <th class="text-left py-1">Period</th>
+          <th class="text-right">Avg</th>
+          <th class="text-right">Range</th>
+          <th class="text-right">YoY</th>
+          <th class="text-right">N</th>
+        </tr></thead>
+        <tbody>
+        {% for k in ['currentQuarter','nextQuarter','currentYear','nextYear'] %}
+        {% set r = eps_consensus.get(k) %}
+        {% if r %}
+        <tr class="border-b border-zinc-900">
+          <td class="py-1 font-mono text-xs">{{ k }}</td>
+          <td class="text-right text-amber-200">{% if r.avg_estimate %}{{ '%.2f'|format(r.avg_estimate) }}{% else %}—{% endif %}</td>
+          <td class="text-right text-zinc-500 text-xs">{% if r.low and r.high %}{{ '%.2f'|format(r.low) }} - {{ '%.2f'|format(r.high) }}{% else %}—{% endif %}</td>
+          <td class="text-right text-xs">
+            {% if r.growth %}
+              {% if r.growth > 0 %}<span class="text-green-400">+{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% elif r.growth < 0 %}<span class="text-red-400">{{ '%.0f'|format(r.growth * 100) }}%</span>
+              {% else %}<span class="text-zinc-500">0</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-right text-zinc-500 text-xs">{{ r.n_analysts or '—' }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-zinc-500 text-sm">_yfinance consensus data not available for this ticker_</p>
+  {% endif %}
+</section>
+
+<!-- ========== Bull/Bear 多空博弈 ========== -->
+<section id="bullbear" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <h2 class="text-lg font-semibold text-amber-300 mb-3">Bull/Bear 多空博弈</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <!-- Sell-side reco summary (live yfinance) -->
+    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
+      <div class="text-xs text-zinc-400 mb-2">Sell-side analyst recommendations</div>
+      {% if reco %}
+      <div class="flex items-end gap-1 h-12">
+        {% set total = (reco.strongBuy or 0) + (reco.buy or 0) + (reco.hold or 0) + (reco.sell or 0) + (reco.strongSell or 0) %}
+        {% if total > 0 %}
+          {% if reco.strongBuy %}<div class="flex-1 bg-green-500" style="height: {{ (reco.strongBuy / total * 100)|round }}%" title="Strong Buy: {{ reco.strongBuy }}"></div>{% endif %}
+          {% if reco.buy %}<div class="flex-1 bg-green-700" style="height: {{ (reco.buy / total * 100)|round }}%" title="Buy: {{ reco.buy }}"></div>{% endif %}
+          {% if reco.hold %}<div class="flex-1 bg-yellow-700" style="height: {{ (reco.hold / total * 100)|round }}%" title="Hold: {{ reco.hold }}"></div>{% endif %}
+          {% if reco.sell %}<div class="flex-1 bg-red-700" style="height: {{ (reco.sell / total * 100)|round }}%" title="Sell: {{ reco.sell }}"></div>{% endif %}
+          {% if reco.strongSell %}<div class="flex-1 bg-red-500" style="height: {{ (reco.strongSell / total * 100)|round }}%" title="Strong Sell: {{ reco.strongSell }}"></div>{% endif %}
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-5 text-xs text-center mt-1">
+        <div><span class="text-green-400">{{ reco.strongBuy or 0 }}</span><div class="text-zinc-600">SB</div></div>
+        <div><span class="text-green-400">{{ reco.buy or 0 }}</span><div class="text-zinc-600">B</div></div>
+        <div><span class="text-yellow-400">{{ reco.hold or 0 }}</span><div class="text-zinc-600">H</div></div>
+        <div><span class="text-red-400">{{ reco.sell or 0 }}</span><div class="text-zinc-600">S</div></div>
+        <div><span class="text-red-400">{{ reco.strongSell or 0 }}</span><div class="text-zinc-600">SS</div></div>
+      </div>
+      {% else %}<p class="text-zinc-500 text-xs">_no data_</p>{% endif %}
+    </div>
+
+    <!-- Vault analyst notes sentiment -->
+    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
+      <div class="text-xs text-zinc-400 mb-2">Vault external notes (M8)</div>
+      <div class="space-y-1 text-sm">
+        <div class="flex justify-between"><span class="text-green-400">Bull</span><span>{{ sentiment_counts.bull or 0 }}</span></div>
+        <div class="flex justify-between"><span class="text-red-400">Bear</span><span>{{ sentiment_counts.bear or 0 }}</span></div>
+        <div class="flex justify-between"><span class="text-yellow-400">Mixed</span><span>{{ sentiment_counts.mixed or 0 }}</span></div>
+        <div class="flex justify-between"><span class="text-zinc-400">Neutral</span><span>{{ sentiment_counts.neutral or 0 }}</span></div>
+      </div>
+    </div>
+
+    <!-- Action prompt -->
+    <div class="bg-zinc-950 border border-zinc-800 rounded p-3">
+      <div class="text-xs text-zinc-400 mb-2">深度博弈分析</div>
+      <p class="text-xs text-zinc-300 mb-2">
+        本系统的 brief 第 8 节包含手工/Claude Code 写的 bull/bear 双方关键论点。最新 INTC + MU 已有结构化"Bull/Bear 多空博弈"段。
+      </p>
+      <a href="#brief" class="text-amber-300 text-xs hover:text-amber-200">→ 跳转完整 brief 阅读</a>
+    </div>
+  </div>
+
+  {% if analyst_notes %}
+  <details class="text-sm">
+    <summary class="cursor-pointer text-zinc-400 hover:text-zinc-200 mb-2">展开外部 sentiment 分布对应的 analyst notes ({{ analyst_notes|length }})</summary>
+    <ul class="space-y-1 mt-2">
+      {% for n in analyst_notes %}
+      <li class="border-l-2 pl-2
+        {% if n.sentiment == 'bull' %}border-green-500
+        {% elif n.sentiment == 'bear' %}border-red-500
+        {% elif n.sentiment == 'mixed' %}border-yellow-500
+        {% else %}border-zinc-600{% endif %}">
+        <span class="text-xs text-zinc-500">{{ n.publish_date }}</span>
+        <span class="text-zinc-200">{{ n.title[:80] }}</span>
+        {% if n.url %}<a href="{{ n.url }}" target="_blank" class="text-blue-400 text-xs">↗</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+
+<!-- ========== Live News ========== -->
+<section id="news" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
+  <div class="flex items-baseline gap-2 mb-3">
+    <h2 class="text-lg font-semibold text-amber-300">News (live)</h2>
+    <span class="text-xs text-zinc-500">via yfinance · 实时</span>
+  </div>
+  {% if news %}
+  <ul class="space-y-2 text-sm">
+    {% for n in news %}
+    <li class="border-l-2 border-zinc-700 pl-3 hover:border-amber-500">
+      <div class="flex items-center gap-2 text-xs text-zinc-500">
+        <span>{{ n.publisher }}</span>
+        {% if n.publish_time %}<span>· {{ n.publish_time.strftime('%Y-%m-%d %H:%M') }}</span>{% endif %}
+        {% for t in n.related_tickers %}<span class="px-1 bg-zinc-800 text-amber-300 rounded font-mono text-xs">{{ t }}</span>{% endfor %}
+      </div>
+      <a href="{{ n.url }}" target="_blank" class="text-zinc-200 hover:text-amber-300">{{ n.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-zinc-500 text-sm">_yfinance news endpoint returned empty for this ticker (sometimes it's flaky; refresh)_</p>
+  {% endif %}
+</section>
+
+<!-- ========== Financials (with consensus next-Q row) ========== -->
 <section id="financials" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Quarterly financials (calendar-aligned)</h2>
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Quarterly financials (calendar-aligned) + 下季 consensus</h2>
   {% if financials %}
   <table class="w-full text-sm">
     <thead><tr class="text-zinc-400 border-b border-zinc-800">
@@ -37,6 +216,20 @@
       <th class="text-right">FCF</th>
     </tr></thead>
     <tbody>
+      {# 下季 consensus 期望放最上 (highlighted) #}
+      {% set ncq = rev_consensus.get('nextQuarter') %}
+      {% set ecq = eps_consensus.get('nextQuarter') %}
+      {% if ncq or ecq %}
+      <tr class="border-b border-zinc-800 bg-amber-900/20">
+        <td class="py-1 px-2 font-mono text-amber-300">next Q (consensus)</td>
+        <td class="text-zinc-400 text-xs">{{ ncq.n_analysts if ncq else '—' }} analysts</td>
+        <td class="text-right text-amber-200">{% if ncq and ncq.avg_estimate %}{{ '%.2f'|format(ncq.avg_estimate / 1e9) }}B{% else %}—{% endif %}</td>
+        <td class="text-right text-zinc-500">—</td>
+        <td class="text-right text-zinc-500">—</td>
+        <td class="text-right text-zinc-500" colspan="2">EPS: {% if ecq and ecq.avg_estimate %}${{ '%.2f'|format(ecq.avg_estimate) }}{% else %}—{% endif %}</td>
+        <td class="text-right text-amber-300 text-xs">{% if ncq and ncq.growth %}+{{ '%.0f'|format(ncq.growth * 100) }}% YoY{% else %}—{% endif %}</td>
+      </tr>
+      {% endif %}
       {% for r in financials %}
       <tr class="border-b border-zinc-900">
         <td class="py-1 px-2 font-mono text-zinc-300">{{ r.fiscal_period }}</td>
@@ -54,6 +247,7 @@
   {% else %}<p class="text-zinc-500">_no financial data — run `equity ingest --ticker {{ ticker }}`_</p>{% endif %}
 </section>
 
+<!-- Theses / Analyst notes / Filings (existing) -->
 <section id="theses" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
   <h2 class="text-lg font-semibold mb-3 text-amber-300">Active theses ({{ theses|length }})</h2>
   {% if theses %}
@@ -75,11 +269,11 @@
     </div>
     {% endfor %}
   </div>
-  {% else %}<p class="text-zinc-500 text-sm">_no theses for this ticker — write one in the brief §10 then `equity thesis add --from ...`_</p>{% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_no theses for this ticker_</p>{% endif %}
 </section>
 
 <section id="analyst" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">
-  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent analyst notes ({{ analyst_notes|length }})</h2>
+  <h2 class="text-lg font-semibold mb-3 text-amber-300">Recent vault analyst notes ({{ analyst_notes|length }})</h2>
   {% if analyst_notes %}
   <ul class="space-y-2 text-sm">
     {% for n in analyst_notes %}
@@ -102,7 +296,7 @@
     </li>
     {% endfor %}
   </ul>
-  {% else %}<p class="text-zinc-500 text-sm">_no analyst notes — run `equity analyst-pull` then process queue_</p>{% endif %}
+  {% else %}<p class="text-zinc-500 text-sm">_no vault analyst notes — run `equity analyst-pull` then process queue_</p>{% endif %}
 </section>
 
 <section id="filings" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6">

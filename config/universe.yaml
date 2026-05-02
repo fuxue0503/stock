@@ -16,6 +16,8 @@ tier_1:
     - { ticker: AVGO,  name: Broadcom,            template: ai_hardware,   sector: ai_hardware }
     - { ticker: AMD,   name: Advanced Micro Devices, template: ai_hardware,sector: ai_hardware }
     - { ticker: TSM,   name: Taiwan Semiconductor,template: ai_hardware,   sector: ai_hardware }
+    - { ticker: INTC,  name: Intel Corporation,   template: ai_hardware,   sector: ai_hardware }
+    - { ticker: MU,    name: Micron Technology,   template: ai_hardware,   sector: ai_hardware }
   power:
     - { ticker: CEG,   name: Constellation Energy,template: utility,       sector: power }
     - { ticker: VST,   name: Vistra,              template: utility,       sector: power }
@@ -24,5 +26,5 @@ tier_1:
 tier_2:
   ai_models:   [AMZN, AAPL, BIDU]
   ai_apps:     [ADBE, SNOW, DDOG, MDB, AI, APP, DUOL, ESTC]
-  ai_hardware: [ASML, MRVL, ANET, VRT, SMCI, MU, COHR, ALAB]
+  ai_hardware: [ASML, MRVL, ANET, VRT, SMCI, COHR, ALAB]
   power:       [ETN, PWR, TLN, CCJ, ENPH, FSLR]
